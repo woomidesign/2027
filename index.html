@@ -109,12 +109,14 @@ function makeRenderer(){
       if(p.y<0.)p.y=-p.y;
       if(p.y>1.)p.y=2.-p.y;
       p=clamp(p,0.,1.);
-      float radius=.024*smoothstep(0.,.085,distance);
+      float radius=.035*smoothstep(0.,.085,distance);
       vec2 r=vec2(radius,radius*artAspect);
-      vec3 c=paint(p)*.20;
-      c+=(paint(p+vec2(r.x,0.))+paint(p-vec2(r.x,0.))
-         +paint(p+vec2(0.,r.y))+paint(p-vec2(0.,r.y)))*.12;
-      c+=(paint(p+r)+paint(p-r)+paint(p+vec2(r.x,-r.y))+paint(p+vec2(-r.x,r.y)))*.08;
+      vec3 c=texture2D(uArt,p).rgb*.20;
+      c+=(texture2D(uArt,clamp(p+vec2(r.x,0.),0.,1.)).rgb+texture2D(uArt,clamp(p-vec2(r.x,0.),0.,1.)).rgb
+         +texture2D(uArt,clamp(p+vec2(0.,r.y),0.,1.)).rgb+texture2D(uArt,clamp(p-vec2(0.,r.y),0.,1.)).rgb)*.12;
+      c+=(texture2D(uArt,clamp(p+r,0.,1.)).rgb+texture2D(uArt,clamp(p-r,0.,1.)).rgb
+         +texture2D(uArt,clamp(p+vec2(r.x,-r.y),0.,1.)).rgb+texture2D(uArt,clamp(p+vec2(-r.x,r.y),0.,1.)).rgb)*.08;
+      c=mix(c,paint(p),1.-smoothstep(0.,.035,distance));
       gl_FragColor=vec4(c,1.);
     }
   `;
