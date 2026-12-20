@@ -5,7 +5,7 @@
 <title>See through — Portfolio 2027</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#174536}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fff}
 body{font-family:Arial,sans-serif;color:white}
 .stage{position:fixed;inset:0;overflow:hidden;touch-action:none;animation:reveal 1.2s ease-out both}
 @keyframes reveal{from{opacity:0}to{opacity:1}}
@@ -15,8 +15,9 @@ body{font-family:Arial,sans-serif;color:white}
 .stage.ready img{visibility:hidden}
 .stage img{object-fit:cover;object-position:center;user-select:none}
 .stage.fit{background:#fff}
-.stage.fit canvas{display:none}
-.stage.fit img,.stage.ready.fit img{visibility:visible;object-fit:contain;transform:none!important}
+.stage.fit canvas{display:block}
+.stage.fit img{object-fit:contain;transform:none!important}
+.stage.ready.fit img{visibility:hidden}
 .controls{position:fixed;z-index:2;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:flex;gap:8px}
 button{font:inherit;color:#fff;background:#18201980;border:1px solid #ffffff60;backdrop-filter:blur(12px);border-radius:24px;height:38px;min-width:38px;padding:0 13px;cursor:pointer;font-size:12px;display:grid;place-items:center}
 button:hover{background:#182019ad}
@@ -26,19 +27,22 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
 @keyframes hide{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.stage,.hint{animation:none}}
 </style></head><body>
-<main class="stage" aria-label="Interactive painting, See through">
+<main class="stage fit" aria-label="Interactive painting, See through">
 <img src="./artwork-527.webp" alt="See through, 2017, a painted green court and white net" draggable="false">
 <canvas aria-hidden="true"></canvas></main>
 <div class="hint" aria-hidden="true">A gentle breeze</div>
 <div class="controls">
-<button id="fit" aria-pressed="false">Fit artwork</button>
+<button id="motion" aria-pressed="true">Pause motion</button>
+<button id="fit" aria-pressed="true">Fill screen</button>
 <button id="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
 </div><script>
 const stage=document.querySelector(".stage"),canvas=stage.querySelector("canvas"),image=stage.querySelector("img");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-let fit=false,renderer=null,px=.5,py=.5,tx=.5,ty=.5,rx=.5,ry=.5,rippleAt=-10000;
+let fit=true,playing=true,elapsed=0,lastTime=0,renderer=null,px=.5,py=.5,tx=.5,ty=.5,rx=.5,ry=.5,rippleAt=-10000;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fitButton=document.querySelector("#fit");
+const motionButton=document.querySelector("#motion");
+motionButton.onclick=()=>{playing=!playing;motionButton.textContent=playing?"Pause motion":"Play motion";motionButton.setAttribute("aria-pressed",String(playing))};
 fitButton.onclick=()=>{
   fit=!fit;stage.classList.toggle("fit",fit);
   fitButton.textContent=fit?"Fill screen":"Fit artwork";
@@ -68,7 +72,7 @@ function makeRenderer(){
     precision highp float;
     uniform sampler2D uArt;
     uniform vec2 uSize,uCenter,uPointer,uRipple,uImageSize;
-    uniform float uTime,uZoom,uEnergy,uAge,uMotion;
+    uniform float uTime,uZoom,uEnergy,uAge,uMotion,uFit;
     float whiteNet(vec3 c){
       float lo=min(c.r,min(c.g,c.b));
       float hi=max(c.r,max(c.g,c.b));
@@ -97,13 +101,18 @@ function makeRenderer(){
       vec2 span=vec2(min(1.,aspect/artAspect),min(1.,artAspect/aspect))/uZoom;
       vec2 center=clamp(uCenter,span*.5,vec2(1.)-span*.5);
       vec2 uv=center+(screen-.5)*span;
+      if(uFit>.5){
+        vec2 box=vec2(min(1.,artAspect/aspect),min(1.,aspect/artAspect));
+        uv=(screen-.5)/box+.5;
+        if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.)))){gl_FragColor=vec4(1.);return;}
+      }
       vec3 original=texture2D(uArt,clamp(uv,0.,1.)).rgb;
       float net=smoothstep(.095,.16,uv.y)*(1.-smoothstep(.61,.67,uv.y));
       if(net<.001||uMotion<.5){gl_FragColor=vec4(original,1.);return;}
       float bow=sin(3.14159*clamp((uv.y-.10)/.57,0.,1.));
       float edge=sin(3.14159*clamp(uv.x,0.,1.));
-      float t=uTime*.65;
-      vec2 breeze=vec2(.0028*sin(uv.y*7.+t),.0017*sin(uv.x*6.-t*.8));
+      float t=uTime*.95;
+      vec2 breeze=vec2(.010*sin(uv.y*7.+t),.006*sin(uv.x*6.-t*.8));
       vec2 pointer=(screen-uPointer)*vec2(aspect,1.);
       breeze+=pointer*exp(-dot(pointer,pointer)*10.)*.004;
       breeze*=net*bow*edge;
@@ -131,7 +140,7 @@ function makeRenderer(){
     const pos=gl.getAttribLocation(program,"aPosition");
     gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
     const uniforms={};
-    ["uSize","uCenter","uPointer","uRipple","uImageSize","uTime","uZoom","uEnergy","uAge","uMotion"].forEach(k=>uniforms[k]=gl.getUniformLocation(program,k));
+    ["uSize","uCenter","uPointer","uRipple","uImageSize","uTime","uZoom","uEnergy","uAge","uMotion","uFit"].forEach(k=>uniforms[k]=gl.getUniformLocation(program,k));
     const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -145,20 +154,22 @@ function makeRenderer(){
 
 function start(){renderer=makeRenderer();requestAnimationFrame(render)}
 function render(now){
+  if(lastTime&&playing)elapsed+=Math.min(.05,(now-lastTime)*.001);
+  lastTime=now;
   const ease=reduced.matches?1:.09;
   px+=(tx-px)*ease;py+=(ty-py)*ease;
-  if(renderer&&!fit){
+  if(renderer){
     const {gl,uniforms:u}=renderer;
     const dpr=Math.min(devicePixelRatio||1,1.5);
     const w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}
     gl.uniform2f(u.uSize,w,h);gl.uniform2f(u.uImageSize,image.naturalWidth,image.naturalHeight);
     gl.uniform2f(u.uCenter,.5,.5);gl.uniform2f(u.uPointer,px,py);gl.uniform2f(u.uRipple,rx,ry);
-    gl.uniform1f(u.uTime,now*.001);gl.uniform1f(u.uZoom,1.015);
+    gl.uniform1f(u.uTime,elapsed);gl.uniform1f(u.uZoom,1.015);gl.uniform1f(u.uFit,fit?1:0);
     gl.uniform1f(u.uEnergy,1);gl.uniform1f(u.uAge,clamp((now-rippleAt)*.001,0,10));
-    gl.uniform1f(u.uMotion,reduced.matches?0:1);
+    gl.uniform1f(u.uMotion,1);
     gl.drawArrays(gl.TRIANGLES,0,6);
-  }else if(!renderer&&!fit){
+  }else if(!renderer){
     const t=now*.001;
     image.style.transform="none";
   }
