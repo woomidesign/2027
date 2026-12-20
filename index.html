@@ -97,7 +97,14 @@ function makeRenderer(){
           uv.x=left?reflected:1.-reflected;
           uv.y+=sin(distance*21.+uv.y*11.)*.006*smoothstep(0.,.12,distance)*sin(3.14159*clamp(uv.y,0.,1.));
         }
-        if(uv.y<0.||uv.y>1.){gl_FragColor=vec4(1.);return;}
+        if(uv.y<0.||uv.y>1.){
+          bool above=uv.y<0.;
+          float distance=above?-uv.y:uv.y-1.;
+          float band=above?.085:.18;
+          float reflected=band-abs(mod(distance,2.*band)-band);
+          uv.y=above?reflected:1.-reflected;
+          uv.x+=.004*sin(distance*18.+uv.x*12.)*smoothstep(0.,.10,distance);
+        }
       }
       vec3 court=texture2D(uArt,clamp(uv,0.,1.)).rgb;
       float bow=sin(3.14159*clamp((uv.y-.093)/.575,0.,1.));
