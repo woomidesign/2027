@@ -95,7 +95,7 @@ function makeRenderer(){
       uv+=sway*uMotion;
       vec2 pd=(screen-uPointer)*vec2(aspect,1.);
       float pl=length(pd);
-      uv+=normalize(pd+vec2(.0001))*exp(-pl*15.)*.012*uMotion;
+      uv+=pd*exp(-pl*12.)*.09*uMotion;
       vec2 d=(screen-uRipple)*vec2(aspect,1.);
       float dist=length(d);
       float radius=uAge*.48;
