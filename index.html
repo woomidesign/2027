@@ -78,6 +78,16 @@ function makeRenderer(){
     uniform sampler2D uArt,uNet;
     uniform vec2 uSize,uCenter,uImageSize;
     uniform float uTime,uZoom,uFit;
+    vec3 paint(vec2 p){
+      p=clamp(p,0.,1.);
+      vec3 court=texture2D(uArt,p).rgb;
+      float bow=sin(3.14159*clamp((p.y-.093)/.575,0.,1.));
+      float edge=sin(3.14159*clamp(p.x,0.,1.));
+      float t=uTime*.85;
+      vec2 sway=vec2(.0025*sin(p.y*6.+t),.0015*sin(p.x*5.-t*.8))*bow*edge;
+      vec4 net=texture2D(uNet,clamp(p+sway,0.,1.));
+      return mix(court,net.rgb,net.a);
+    }
     void main(){
       vec2 screen=vec2(gl_FragCoord.x/uSize.x,1.-gl_FragCoord.y/uSize.y);
       float aspect=uSize.x/uSize.y;
@@ -88,33 +98,24 @@ function makeRenderer(){
       if(uFit>.5){
         vec2 box=vec2(min(1.,artAspect/aspect),min(1.,aspect/artAspect));
         uv=(screen-.5)/box+.5;
-        // Continue the painted edges into the side margins.
-        if(uv.x<0.||uv.x>1.){
-          bool left=uv.x<0.;
-          float distance=left?-uv.x:uv.x-1.;
-          // Repeat a narrow painted strip in the original direction.
-          // The court grid widens toward the foreground.
-          float cell=mix(.0215,.054,smoothstep(.73,1.,uv.y));
-          float band=cell*8.;
-          float localX=mod(left?-distance:distance,band);
-          uv.x=left?localX:1.-band+localX;
-        }
-        if(uv.y<0.||uv.y>1.){
-          bool above=uv.y<0.;
-          float distance=above?-uv.y:uv.y-1.;
-          float band=above?.085:.18;
-          float reflected=band-abs(mod(distance,2.*band)-band);
-          uv.y=above?reflected:1.-reflected;
-          uv.x+=.004*sin(distance*18.+uv.x*12.)*smoothstep(0.,.10,distance);
-        }
       }
-      vec3 court=texture2D(uArt,clamp(uv,0.,1.)).rgb;
-      float bow=sin(3.14159*clamp((uv.y-.093)/.575,0.,1.));
-      float edge=sin(3.14159*clamp(uv.x,0.,1.));
-      float t=uTime*.85;
-      vec2 sway=vec2(.0025*sin(uv.y*6.+t),.0015*sin(uv.x*5.-t*.8))*bow*edge;
-      vec4 net=texture2D(uNet,clamp(uv+sway,0.,1.));
-      gl_FragColor=vec4(mix(court,net.rgb,net.a),1.);
+      vec2 outside=max(max(-uv,uv-1.),vec2(0.));
+      float distance=max(outside.x,outside.y);
+      if(distance<.00001){gl_FragColor=vec4(paint(uv),1.);return;}
+      // Diffuse the sampled edge into the surrounding space.
+      vec2 p=uv;
+      if(p.x<0.)p.x=-p.x;
+      if(p.x>1.)p.x=2.-p.x;
+      if(p.y<0.)p.y=-p.y;
+      if(p.y>1.)p.y=2.-p.y;
+      p=clamp(p,0.,1.);
+      float radius=.024*smoothstep(0.,.085,distance);
+      vec2 r=vec2(radius,radius*artAspect);
+      vec3 c=paint(p)*.20;
+      c+=(paint(p+vec2(r.x,0.))+paint(p-vec2(r.x,0.))
+         +paint(p+vec2(0.,r.y))+paint(p-vec2(0.,r.y)))*.12;
+      c+=(paint(p+r)+paint(p-r)+paint(p+vec2(r.x,-r.y))+paint(p+vec2(-r.x,r.y)))*.08;
+      gl_FragColor=vec4(c,1.);
     }
   `;
   function shader(type,source){
