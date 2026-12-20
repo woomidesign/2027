@@ -38,6 +38,8 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
 </div><script>
 const stage=document.querySelector(".stage"),canvas=stage.querySelector("canvas"),image=stage.querySelector("img");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+const courtImage=new Image(),netImage=new Image();
+courtImage.src="./court.webp";netImage.src="./net-layer.webp";
 let fit=true,playing=true,elapsed=0,lastTime=0,renderer=null,px=.5,py=.5,tx=.5,ty=.5,rx=.5,ry=.5,rippleAt=-10000;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fitButton=document.querySelector("#fit");
@@ -68,32 +70,12 @@ function makeRenderer(){
 
 
 
+
   const fragment=`
     precision highp float;
-    uniform sampler2D uArt;
-    uniform vec2 uSize,uCenter,uPointer,uRipple,uImageSize;
-    uniform float uTime,uZoom,uEnergy,uAge,uMotion,uFit;
-    float whiteNet(vec3 c){
-      float lo=min(c.r,min(c.g,c.b));
-      float hi=max(c.r,max(c.g,c.b));
-      return smoothstep(.55,.80,lo)*(1.-smoothstep(.12,.27,hi-lo));
-    }
-    vec3 cleanCourt(vec2 uv,vec3 original,float mask){
-      if(mask<.01)return original;
-      vec3 sum=vec3(0.);float weight=0.;
-      for(int j=0;j<3;j++){
-        float r=.0045*pow(2.,float(j));
-        for(int i=0;i<4;i++){
-          float angle=float(i)*1.5707963;
-          vec2 d=vec2(cos(angle),sin(angle))*r;
-          vec3 c=texture2D(uArt,clamp(uv+d,0.,1.)).rgb;
-          float w=(1.-whiteNet(c))/(1.+float(j)*2.);
-          sum+=c*w;weight+=w;
-        }
-      }
-      vec3 fill=weight>.01?sum/weight:original;
-      return mix(original,fill,mask);
-    }
+    uniform sampler2D uArt,uNet;
+    uniform vec2 uSize,uCenter,uImageSize;
+    uniform float uTime,uZoom,uFit;
     void main(){
       vec2 screen=vec2(gl_FragCoord.x/uSize.x,1.-gl_FragCoord.y/uSize.y);
       float aspect=uSize.x/uSize.y;
@@ -106,21 +88,13 @@ function makeRenderer(){
         uv=(screen-.5)/box+.5;
         if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.)))){gl_FragColor=vec4(1.);return;}
       }
-      vec3 original=texture2D(uArt,clamp(uv,0.,1.)).rgb;
-      float net=smoothstep(.095,.16,uv.y)*(1.-smoothstep(.61,.67,uv.y));
-      if(net<.001||uMotion<.5){gl_FragColor=vec4(original,1.);return;}
-      float bow=sin(3.14159*clamp((uv.y-.10)/.57,0.,1.));
+      vec3 court=texture2D(uArt,clamp(uv,0.,1.)).rgb;
+      float bow=sin(3.14159*clamp((uv.y-.093)/.575,0.,1.));
       float edge=sin(3.14159*clamp(uv.x,0.,1.));
-      float t=uTime*.95;
-      vec2 breeze=vec2(.010*sin(uv.y*7.+t),.006*sin(uv.x*6.-t*.8));
-      vec2 pointer=(screen-uPointer)*vec2(aspect,1.);
-      breeze+=pointer*exp(-dot(pointer,pointer)*10.)*.004;
-      breeze*=net*bow*edge;
-      vec3 shifted=texture2D(uArt,clamp(uv+breeze,0.,1.)).rgb;
-      float oldMask=whiteNet(original),newMask=whiteNet(shifted);
-      vec3 court=cleanCourt(uv,original,oldMask);
-      vec3 result=mix(court,shifted,newMask);
-      gl_FragColor=vec4(mix(original,result,min(1.,net*5.)),1.);
+      float t=uTime*.85;
+      vec2 sway=vec2(.006*sin(uv.y*6.+t),.0035*sin(uv.x*5.-t*.8))*bow*edge;
+      vec4 net=texture2D(uNet,clamp(uv+sway,0.,1.));
+      gl_FragColor=vec4(mix(court,net.rgb,net.a),1.);
     }
   `;
   function shader(type,source){
@@ -140,13 +114,23 @@ function makeRenderer(){
     const pos=gl.getAttribLocation(program,"aPosition");
     gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
     const uniforms={};
-    ["uSize","uCenter","uPointer","uRipple","uImageSize","uTime","uZoom","uEnergy","uAge","uMotion","uFit"].forEach(k=>uniforms[k]=gl.getUniformLocation(program,k));
+    ["uSize","uCenter","uPointer","uRipple","uImageSize","uTime","uZoom","uEnergy","uAge","uMotion","uFit","uNet"].forEach(k=>uniforms[k]=gl.getUniformLocation(program,k));
     const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,courtImage);
+    gl.uniform1i(gl.getUniformLocation(program,"uArt"),0);
+    gl.activeTexture(gl.TEXTURE1);
+    const netTexture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,netTexture);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,netImage);
+    gl.uniform1i(uniforms.uNet,1);
+    gl.activeTexture(gl.TEXTURE0);
     stage.classList.add("ready");
     return {gl,uniforms};
   }catch(e){console.info("Using image motion fallback",e);return null}
@@ -175,8 +159,7 @@ function render(now){
   }
   requestAnimationFrame(render);
 }
-if(image.complete&&image.naturalWidth)start();
-else image.addEventListener("load",start,{once:true});
+Promise.all([image.decode(),courtImage.decode(),netImage.decode()]).then(start).catch(()=>requestAnimationFrame(render));
 canvas.addEventListener("webglcontextlost",e=>{
   e.preventDefault();renderer=null;stage.classList.remove("ready");
 });
