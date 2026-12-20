@@ -1,108 +1,49 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#27382b">
-<title>Portfolio 2027 — Kinetic Painting</title>
+<meta name="theme-color" content="#174536">
+<title>See through — Portfolio 2027</title>
 <style>
 *{box-sizing:border-box}
-html{background:#27382b;scrollbar-width:none}
-html::-webkit-scrollbar{display:none}
-body{margin:0;font-family:Arial,sans-serif;color:#fff}
-.scroll-space{height:300vh;height:300svh;pointer-events:none}
-.stage{position:fixed;inset:0;overflow:hidden;background:#27382b;cursor:zoom-in;touch-action:pan-y;isolation:isolate;animation:reveal 900ms ease-out both}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#174536}
+body{font-family:Arial,sans-serif;color:white}
+.stage{position:fixed;inset:0;overflow:hidden;touch-action:none;animation:reveal 1.2s ease-out both}
 @keyframes reveal{from{opacity:0}to{opacity:1}}
-.stage.zoomed{cursor:zoom-out}
 .stage canvas,.stage img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .stage canvas{opacity:0}
 .stage.ready canvas{opacity:1}
 .stage.ready img{visibility:hidden}
-.stage img{object-fit:cover;object-position:center 48%;user-select:none}
-.stage.fit{background:#fff;cursor:default}
+.stage img{object-fit:cover;object-position:center;user-select:none}
+.stage.fit{background:#fff}
 .stage.fit canvas{display:none}
-.stage.fit img,.stage.ready.fit img{visibility:visible;object-fit:contain;object-position:center;transform:none!important}
-.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#10140e60,transparent 15%);opacity:.8}
-.stage.fit::after{display:none}
-body.fit-mode .scroll-space{height:100vh;height:100svh}
-.controls{position:fixed;z-index:2;bottom:max(22px,env(safe-area-inset-bottom));left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
-.group{display:flex;align-items:center;gap:8px;pointer-events:auto}
-button{font:inherit;color:#fff;background:#18201980;border:1px solid #ffffff60;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;display:grid;place-items:center}
+.stage.fit img,.stage.ready.fit img{visibility:visible;object-fit:contain;transform:none!important}
+.controls{position:fixed;z-index:2;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:flex;gap:8px}
+button{font:inherit;color:#fff;background:#18201980;border:1px solid #ffffff60;backdrop-filter:blur(12px);border-radius:24px;height:38px;min-width:38px;padding:0 13px;cursor:pointer;font-size:12px;display:grid;place-items:center}
 button:hover{background:#182019ad}
-button:focus-visible{outline:2px solid white;outline-offset:4px}
-.step{width:34px;height:34px;border-radius:50%;font-size:11px;letter-spacing:.04em}
-.step[aria-current="true"]{background:#fff;color:#243025;border-color:#fff}
-.action{height:38px;min-width:38px;padding:0 12px;border-radius:24px;font-size:12px;letter-spacing:.02em}
-.icon{width:38px;padding:0}
+button:focus-visible{outline:2px solid #fff;outline-offset:4px}
 svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.hint{position:fixed;top:max(24px,env(safe-area-inset-top));left:24px;z-index:2;background:#18201980;backdrop-filter:blur(12px);border:1px solid #ffffff40;border-radius:20px;padding:9px 13px;font-size:12px;letter-spacing:.02em;pointer-events:none;animation:hideHint 1s ease 6s forwards}
-@keyframes hideHint{to{opacity:0;visibility:hidden}}
-@media(max-width:600px){.controls{left:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom))}.group{gap:5px}.hint{left:14px;top:14px}}
+.hint{position:fixed;top:max(20px,env(safe-area-inset-top));left:20px;background:#18201980;border:1px solid #ffffff50;backdrop-filter:blur(12px);border-radius:20px;padding:9px 13px;font-size:12px;pointer-events:none;animation:hide 1s ease 6s forwards}
+@keyframes hide{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.stage,.hint{animation:none}}
-</style>
-</head>
-<body>
-<div class="scroll-space" aria-hidden="true"></div>
-<main class="stage" aria-label="Interactive abstract painting">
-  <img src="./artwork-444.webp" alt="Abstract green and brown brushwork surrounding a hand-drawn multicolored grid" draggable="false">
-  <canvas aria-hidden="true"></canvas>
-</main>
-<div class="hint" aria-hidden="true">Scroll to explore · Click to animate</div>
+</style></head><body>
+<main class="stage" aria-label="Interactive painting, See through">
+<img src="./artwork-527.webp" alt="See through, 2017, a painted green court and white net" draggable="false">
+<canvas aria-hidden="true"></canvas></main>
+<div class="hint" aria-hidden="true">Move to interact · Click to ripple</div>
 <div class="controls">
-  <nav class="group" aria-label="Painting views">
-    <button class="step" aria-label="View 1, overview" aria-current="true" data-step="0">01</button>
-    <button class="step" aria-label="View 2, upper detail" aria-current="false" data-step="1">02</button>
-    <button class="step" aria-label="View 3, lower detail" aria-current="false" data-step="2">03</button>
-  </nav>
-  <div class="group">
-    <button class="action" id="fit" aria-pressed="false">Fit artwork</button>
-    <button class="action icon" id="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
-  </div>
-</div>
-<script>
-/* Painting motion
-   0%   overview, slow movement in the brushwork
-  50%   pan and zoom toward the upper field
- 100%   pan and zoom toward the lower field
-   Click: a ripple travels through the paint and zooms in or out.
-*/
-const VIEWS=[
-  {x:.50,y:.48,zoom:1.015},
-  {x:.40,y:.20,zoom:1.22},
-  {x:.60,y:.78,zoom:1.30}
-];
-const MOTION={follow:.075,zoom:1.45,rippleSeconds:3,pointerDrift:.018};
-const stage=document.querySelector(".stage");
-const canvas=stage.querySelector("canvas");
-const image=stage.querySelector("img");
-const steps=[...document.querySelectorAll("[data-step]")];
-const fitButton=document.querySelector("#fit");
+<button id="fit" aria-pressed="false">Fit artwork</button>
+<button id="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
+</div><script>
+const stage=document.querySelector(".stage"),canvas=stage.querySelector("canvas"),image=stage.querySelector("img");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+let fit=false,renderer=null,px=.5,py=.5,tx=.5,ty=.5,rx=.5,ry=.5,rippleAt=-10000;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const smooth=v=>v*v*(3-2*v);
-const lerp=(a,b,t)=>a+(b-a)*t;
-let fit=false,zoom=false,progress=0,z=1,px=.5,py=.5,tx=.5,ty=.5;
-let rippleAt=-10000,rx=.5,ry=.5,down=null,renderer=null;
-function target(){
-  const max=document.documentElement.scrollHeight-innerHeight;
-  return fit||max<=0?0:clamp(scrollY/max*2,0,2);
-}
-function goTo(n){
-  if(fit)setFit(false);
-  zoom=false;stage.classList.remove("zoomed");
-  const max=document.documentElement.scrollHeight-innerHeight;
-  window.scrollTo({top:max*clamp(n,0,2)/2,behavior:reduced.matches?"instant":"smooth"});
-}
-function setFit(value){
-  fit=value;zoom=false;
-  stage.classList.toggle("fit",fit);stage.classList.remove("zoomed");
-  document.body.classList.toggle("fit-mode",fit);
+const fitButton=document.querySelector("#fit");
+fitButton.onclick=()=>{
+  fit=!fit;stage.classList.toggle("fit",fit);
   fitButton.textContent=fit?"Fill screen":"Fit artwork";
   fitButton.setAttribute("aria-pressed",String(fit));
-  if(fit)window.scrollTo({top:0,behavior:"instant"});
-}
-fitButton.onclick=()=>setFit(!fit);
-steps.forEach(b=>b.onclick=()=>goTo(Number(b.dataset.step)));
+};
 document.querySelector("#fullscreen").onclick=async()=>{
   try{
     if(document.fullscreenElement)await document.exitFullscreen();
@@ -110,26 +51,13 @@ document.querySelector("#fullscreen").onclick=async()=>{
   }catch(e){console.info("Fullscreen unavailable")}
 };
 stage.addEventListener("pointermove",e=>{
-  if(e.pointerType==="mouse"){tx=e.clientX/innerWidth;ty=e.clientY/innerHeight}
+  tx=clamp(e.clientX/innerWidth,0,1);ty=clamp(e.clientY/innerHeight,0,1);
 });
 stage.addEventListener("pointerleave",()=>{tx=.5;ty=.5});
-stage.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]});
-stage.addEventListener("pointercancel",()=>{down=null});
-stage.addEventListener("pointerup",e=>{
-  if(!down)return;
-  const distance=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;
-  if(distance>9||fit)return;
-  rx=e.clientX/innerWidth;ry=e.clientY/innerHeight;rippleAt=performance.now();
-  zoom=!zoom;stage.classList.toggle("zoomed",zoom);
-});
-window.addEventListener("scroll",()=>{
-  if(zoom){zoom=false;stage.classList.remove("zoomed")}
-},{passive:true});
-window.addEventListener("keydown",e=>{
-  if(e.target instanceof HTMLButtonElement)return;
-  if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();goTo(Math.round(target())+1)}
-  if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();goTo(Math.round(target())-1)}
-  if(e.key==="Escape"){zoom=false;stage.classList.remove("zoomed")}
+stage.addEventListener("pointerdown",e=>{
+  if(fit)return;
+  rx=clamp(e.clientX/innerWidth,0,1);ry=clamp(e.clientY/innerHeight,0,1);
+  rippleAt=performance.now();
 });
 function makeRenderer(){
   const gl=canvas.getContext("webgl",{alpha:false,antialias:false,powerPreference:"high-performance"});
@@ -138,6 +66,7 @@ function makeRenderer(){
     attribute vec2 aPosition;
     void main(){gl_Position=vec4(aPosition,0.,1.);}
   `;
+
   const fragment=`
     precision highp float;
     uniform sampler2D uArt;
@@ -146,24 +75,32 @@ function makeRenderer(){
     void main(){
       vec2 screen=vec2(gl_FragCoord.x/uSize.x,1.-gl_FragCoord.y/uSize.y);
       float aspect=uSize.x/uSize.y;
-      float imageAspect=uImageSize.x/uImageSize.y;
-      vec2 span=vec2(min(1.,aspect/imageAspect),min(1.,imageAspect/aspect))/uZoom;
+      float artAspect=uImageSize.x/uImageSize.y;
+      vec2 span=vec2(min(1.,aspect/artAspect),min(1.,artAspect/aspect))/uZoom;
       vec2 center=clamp(uCenter,span*.5,vec2(1.)-span*.5);
       vec2 uv=center+(screen-.5)*span;
-      vec3 base=texture2D(uArt,clamp(uv,0.,1.)).rgb;
-      float green=smoothstep(.015,.16,base.g-max(base.r,base.b));
       float t=uTime;
-      vec2 wave=vec2(
-        sin(uv.y*18.+t*.9)+.4*sin(uv.y*43.-t*.65),
-        sin(uv.x*17.-t*.75)+.4*sin(uv.x*36.+t*.6)
-      );
-      uv+=wave*(.0015+green*.006)*uEnergy*uMotion;
-      vec2 delta=(screen-uRipple)*vec2(aspect,1.);
-      float d=length(delta);
-      float radius=uAge*.42;
-      float ring=exp(-32.*abs(d-radius))*exp(-uAge*1.1);
-      float ripple=sin((d-radius)*95.)*ring*.024*uMotion;
-      uv+=normalize(delta+vec2(.0001))*ripple;
+      float net=smoothstep(.08,.15,uv.y)*(1.-smoothstep(.63,.69,uv.y));
+      float nx=clamp(uv.x,0.,1.);
+      float ny=clamp((uv.y-.10)/.57,0.,1.);
+      float edge=sin(3.14159*nx);
+      float bow=sin(3.14159*ny);
+      vec2 sway=vec2(
+        .022*sin(uv.y*10.+t*1.45)*bow,
+        .035*sin(uv.x*8.-t*1.85)*bow
+      )*net*edge;
+      float floorMask=smoothstep(.75,.81,uv.y);
+      sway+=vec2(.012*sin(uv.y*18.-t*1.3),.014*sin(uv.x*9.+t*1.5))*floorMask*edge;
+      sway+=vec2(.004*sin(uv.y*15.+t),.003*cos(uv.x*12.-t))*(1.-net)*(1.-floorMask)*edge;
+      uv+=sway*uMotion;
+      vec2 pd=(screen-uPointer)*vec2(aspect,1.);
+      float pl=length(pd);
+      uv+=normalize(pd+vec2(.0001))*exp(-pl*15.)*.012*uMotion;
+      vec2 d=(screen-uRipple)*vec2(aspect,1.);
+      float dist=length(d);
+      float radius=uAge*.48;
+      float ring=exp(-23.*abs(dist-radius))*exp(-uAge*.9);
+      uv+=normalize(d+vec2(.0001))*sin((dist-radius)*75.)*ring*.045*uMotion;
       gl_FragColor=vec4(texture2D(uArt,clamp(uv,0.,1.)).rgb,1.);
     }
   `;
@@ -195,34 +132,27 @@ function makeRenderer(){
     return {gl,uniforms};
   }catch(e){console.info("Using image motion fallback",e);return null}
 }
+
 function start(){renderer=makeRenderer();requestAnimationFrame(render)}
 function render(now){
-  const ease=reduced.matches?1:MOTION.follow;
-  progress+=(target()-progress)*ease;
+  const ease=reduced.matches?1:.09;
   px+=(tx-px)*ease;py+=(ty-py)*ease;
-  z+=((zoom?MOTION.zoom:1)-z)*ease;
-  const p=clamp(progress,0,2),i=Math.min(1,Math.floor(p)),f=smooth(p-i);
-  const a=VIEWS[i],b=VIEWS[i+1];
-  const x=lerp(a.x,b.x,f)+(reduced.matches?0:(px-.5)*MOTION.pointerDrift);
-  const y=lerp(a.y,b.y,f)+(reduced.matches?0:(py-.5)*MOTION.pointerDrift);
-  const scale=lerp(a.zoom,b.zoom,f)*z;
   if(renderer&&!fit){
     const {gl,uniforms:u}=renderer;
     const dpr=Math.min(devicePixelRatio||1,1.5);
     const w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}
     gl.uniform2f(u.uSize,w,h);gl.uniform2f(u.uImageSize,image.naturalWidth,image.naturalHeight);
-    gl.uniform2f(u.uCenter,x,y);gl.uniform2f(u.uPointer,px,py);gl.uniform2f(u.uRipple,rx,ry);
-    gl.uniform1f(u.uTime,now*.001);gl.uniform1f(u.uZoom,scale);
-    gl.uniform1f(u.uEnergy,.55+p*.23);gl.uniform1f(u.uAge,Math.min(10,(now-rippleAt)*.001));
+    gl.uniform2f(u.uCenter,.5,.5);gl.uniform2f(u.uPointer,px,py);gl.uniform2f(u.uRipple,rx,ry);
+    gl.uniform1f(u.uTime,now*.001);gl.uniform1f(u.uZoom,1.015);
+    gl.uniform1f(u.uEnergy,1);gl.uniform1f(u.uAge,clamp((now-rippleAt)*.001,0,10));
     gl.uniform1f(u.uMotion,reduced.matches?0:1);
     gl.drawArrays(gl.TRIANGLES,0,6);
   }else if(!renderer&&!fit){
-    image.style.objectPosition=(x*100)+"% "+(y*100)+"%";
-    image.style.transform="scale("+scale+")";
+    const t=now*.001;
+    const wave=reduced.matches?0:Math.sin(t*1.45)*.006;
+    image.style.transform="scale(1.025) skewX("+wave+"rad)";
   }
-  const active=Math.round(p);
-  steps.forEach((b,i)=>b.setAttribute("aria-current",String(i===active)));
   requestAnimationFrame(render);
 }
 if(image.complete&&image.naturalWidth)start();
@@ -230,6 +160,4 @@ else image.addEventListener("load",start,{once:true});
 canvas.addEventListener("webglcontextlost",e=>{
   e.preventDefault();renderer=null;stage.classList.remove("ready");
 });
-</script>
-</body>
-</html>
+</script></body></html>
