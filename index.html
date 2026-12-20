@@ -222,12 +222,14 @@ const leafColors=[
   ["#83a957","#39754b"],["#c6d29a","#71995e"]
 ];
 const randomLeaf=(n)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+// Stagger the sizes so each group has a mix of small and large leaves.
+const leafSizes=[.014,.048,.026,.019,.033];
 const leaves=Array.from({length:15},(_,i)=>({
   phase:randomLeaf(i+1),
   x:.04+.90*randomLeaf(i+21),
   start:.012+.068*randomLeaf(i+41),
   duration:8+5*randomLeaf(i+61),
-  size:.015+.017*randomLeaf(i+81),
+  size:leafSizes[i%leafSizes.length]*(.88+.24*randomLeaf(i+81)),
   turn:randomLeaf(i+101)*Math.PI*2,
   color:leafColors[i%leafColors.length]
 }));
@@ -270,7 +272,7 @@ function drawLeaves(time){
     const wave=time*1.15+leaf.turn;
     const x=w*(leaf.x+.12*p+.045*Math.sin(wave));
     const y=top+ah*(leaf.start+(1.02-leaf.start)*p);
-    const size=aw*leaf.size;
+    const size=Math.max(440,Math.min(aw,1150))*leaf.size;
     ctx.save();ctx.globalAlpha=.86*fade;ctx.translate(x,y);
     ctx.rotate(leaf.turn+Math.sin(wave*.8)*.65+p*1.3);
     ctx.scale(.65+.30*Math.cos(wave*1.4),1);
