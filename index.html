@@ -140,16 +140,16 @@ function makeRenderer(){
 const leafCanvas=stage.querySelector(".leaves");
 const leafCtx=leafCanvas.getContext("2d");
 const leafColors=[
-  ["#a8bb64","#59864a"],["#c1bb68","#798e43"],
-  ["#83a957","#39754b"],["#b0c780","#648e54"]
+  ["#a8bb64","#59864a"],["#d6cc86","#8a9c50"],
+  ["#83a957","#39754b"],["#c6d29a","#71995e"]
 ];
 const randomLeaf=(n)=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-const leaves=Array.from({length:11},(_,i)=>({
+const leaves=Array.from({length:15},(_,i)=>({
   phase:randomLeaf(i+1),
   x:.04+.90*randomLeaf(i+21),
   start:.012+.068*randomLeaf(i+41),
   duration:8+5*randomLeaf(i+61),
-  size:.012+.014*randomLeaf(i+81),
+  size:.015+.017*randomLeaf(i+81),
   turn:randomLeaf(i+101)*Math.PI*2,
   color:leafColors[i%leafColors.length]
 }));
