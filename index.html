@@ -88,15 +88,24 @@ function makeRenderer(){
       vec4 net=texture2D(uNet,clamp(p+sway,0.,1.));
       return mix(court,net.rgb,net.a);
     }
-    vec3 horizontalPaint(float x,float y){
-      float base=x<.5?.07:.81;
-      float period=.12;
-      float phase=mod(x-base,period);
-      float blend=smoothstep(period-.025,period,phase);
-      vec3 extended=mix(paint(vec2(base+phase,y)),
-                        paint(vec2(base+phase-period,y)),blend);
-      float edge=max(1.-smoothstep(.055,.09,x),smoothstep(.89,.925,x));
-      return mix(paint(vec2(clamp(x,0.,1.),y)),extended,edge);
+    vec2 grainHash(vec2 p){
+      return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);
+    }
+    vec3 upperBrush(vec2 p){
+      vec2 q=p*vec2(4.,10.);
+      vec2 cell=floor(q),f=fract(q);
+      vec2 w=f*f*(3.-2.*f);
+      vec3 a[4];
+      for(int j=0;j<2;j++){
+        for(int i=0;i<2;i++){
+          vec2 corner=vec2(float(i),float(j));
+          vec2 id=cell+corner;
+          vec2 sampleAt=vec2(.13,.027)+grainHash(id)*vec2(.60,.025)
+            +(f-corner)*vec2(.14,.018);
+          a[j*2+i]=texture2D(uArt,clamp(sampleAt,vec2(.01,.003),vec2(.99,.085))).rgb;
+        }
+      }
+      return mix(mix(a[0],a[1],w.x),mix(a[2],a[3],w.x),w.y);
     }
     void main(){
       vec2 screen=vec2(gl_FragCoord.x/uSize.x,1.-gl_FragCoord.y/uSize.y);
@@ -110,20 +119,19 @@ function makeRenderer(){
         uv=(screen-vec2(.5,.5225))/box+.5;
       }
       float y=clamp(uv.y,0.,1.);
-      vec3 c=horizontalPaint(uv.x,y);
-      // Continue the upper brushwork into the space above the painting.
-      float top=1.-smoothstep(.035,.075,uv.y);
-      if(top>0.){
-        float phase=mod(uv.y-.02,.05);
-        vec3 upper=mix(horizontalPaint(uv.x,.02+phase),
-          horizontalPaint(uv.x,.02+phase-.05),smoothstep(.038,.05,phase));
-        c=mix(c,upper,top);
+      vec3 c=paint(clamp(uv,0.,1.));
+      // Use a broad stretch of the painting for the side continuation.
+      float side=max(1.-smoothstep(-.018,.012,uv.x),smoothstep(.988,1.018,uv.x));
+      if(side>0.){
+        float sx=uv.x<.5 ? uv.x+.24 : uv.x-.24;
+        vec3 continuation=paint(vec2(clamp(sx,.03,.97),y));
+        c=mix(c,continuation,side);
       }
-      float bottom=smoothstep(.94,.99,uv.y);
+      float top=1.-smoothstep(-.012,.018,uv.y);
+      if(top>0.)c=mix(c,upperBrush(uv),top);
+      float bottom=smoothstep(1.,1.025,uv.y);
       if(bottom>0.){
-        float phase=mod(uv.y-.92,.05);
-        vec3 lower=mix(horizontalPaint(uv.x,.92+phase),
-          horizontalPaint(uv.x,.92+phase-.05),smoothstep(.038,.05,phase));
+        vec3 lower=paint(vec2(clamp(uv.x,.02,.98),.94-fract((uv.y-1.)*8.)*.035));
         c=mix(c,lower,bottom);
       }
       gl_FragColor=vec4(c,1.);
