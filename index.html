@@ -88,6 +88,16 @@ function makeRenderer(){
       vec4 net=texture2D(uNet,clamp(p+sway,0.,1.));
       return mix(court,net.rgb,net.a);
     }
+    vec3 horizontalPaint(float x,float y){
+      float base=x<.5?.07:.81;
+      float period=.12;
+      float phase=mod(x-base,period);
+      float blend=smoothstep(period-.025,period,phase);
+      vec3 extended=mix(paint(vec2(base+phase,y)),
+                        paint(vec2(base+phase-period,y)),blend);
+      float edge=max(1.-smoothstep(.055,.09,x),smoothstep(.89,.925,x));
+      return mix(paint(vec2(clamp(x,0.,1.),y)),extended,edge);
+    }
     void main(){
       vec2 screen=vec2(gl_FragCoord.x/uSize.x,1.-gl_FragCoord.y/uSize.y);
       float aspect=uSize.x/uSize.y;
@@ -96,25 +106,26 @@ function makeRenderer(){
       vec2 center=clamp(uCenter,span*.5,vec2(1.)-span*.5);
       vec2 uv=center+(screen-.5)*span;
       if(uFit>.5){
-        vec2 box=vec2(min(1.,artAspect/aspect),min(1.,aspect/artAspect));
-        uv=(screen-.5)/box+.5;
+        vec2 box=.95*vec2(min(1.,artAspect/aspect),min(1.,aspect/artAspect));
+        uv=(screen-vec2(.5,.5225))/box+.5;
       }
-      vec2 outside=max(max(-uv,uv-1.),vec2(0.));
-      float distance=max(outside.x,outside.y);
-      // Repeat overlapping interior brushwork to continue the court at its edges.
-      // Crossfading the overlaps avoids mirrored corners and dark border lines.
       float y=clamp(uv.y,0.,1.);
-      float base=uv.x<.5?.07:.81;
-      float period=.12;
-      float phase=mod(uv.x-base,period);
-      float blend=smoothstep(period-.025,period,phase);
-      vec3 extended=mix(paint(vec2(base+phase,y)),
-                        paint(vec2(base+phase-period,y)),blend);
-      float left=1.-smoothstep(.055,.09,uv.x);
-      float right=smoothstep(.89,.925,uv.x);
-      float edgeBlend=max(left,right);
-      vec3 original=paint(clamp(uv,0.,1.));
-      vec3 c=mix(original,extended,edgeBlend);
+      vec3 c=horizontalPaint(uv.x,y);
+      // Continue the upper brushwork into the space above the painting.
+      float top=1.-smoothstep(.035,.075,uv.y);
+      if(top>0.){
+        float phase=mod(uv.y-.02,.05);
+        vec3 upper=mix(horizontalPaint(uv.x,.02+phase),
+          horizontalPaint(uv.x,.02+phase-.05),smoothstep(.038,.05,phase));
+        c=mix(c,upper,top);
+      }
+      float bottom=smoothstep(.94,.99,uv.y);
+      if(bottom>0.){
+        float phase=mod(uv.y-.92,.05);
+        vec3 lower=mix(horizontalPaint(uv.x,.92+phase),
+          horizontalPaint(uv.x,.92+phase-.05),smoothstep(.038,.05,phase));
+        c=mix(c,lower,bottom);
+      }
       gl_FragColor=vec4(c,1.);
     }
   `;
@@ -202,10 +213,10 @@ function drawLeaves(time){
   }
   const ctx=leafCtx;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-  const scale=fit?Math.min(w/image.naturalWidth,h/image.naturalHeight)
+  const scale=fit?.95*Math.min(w/image.naturalWidth,h/image.naturalHeight)
     :Math.max(w/image.naturalWidth,h/image.naturalHeight)*1.015;
   const aw=image.naturalWidth*scale,ah=image.naturalHeight*scale;
-  const left=(w-aw)/2,top=(h-ah)/2;
+  const left=(w-aw)/2,top=(h-ah)/2+(fit?h*.0225:0);
   ctx.save();ctx.beginPath();ctx.rect(fit?0:left,top,fit?w:aw,ah);ctx.clip();
   leaves.forEach(leaf=>{
     const p=(time/leaf.duration+leaf.phase)%1;
