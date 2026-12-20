@@ -29,7 +29,7 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
 <main class="stage" aria-label="Interactive painting, See through">
 <img src="./artwork-527.webp" alt="See through, 2017, a painted green court and white net" draggable="false">
 <canvas aria-hidden="true"></canvas></main>
-<div class="hint" aria-hidden="true">Move to interact · Click to ripple</div>
+<div class="hint" aria-hidden="true">A gentle breeze</div>
 <div class="controls">
 <button id="fit" aria-pressed="false">Fit artwork</button>
 <button id="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
@@ -54,11 +54,6 @@ stage.addEventListener("pointermove",e=>{
   tx=clamp(e.clientX/innerWidth,0,1);ty=clamp(e.clientY/innerHeight,0,1);
 });
 stage.addEventListener("pointerleave",()=>{tx=.5;ty=.5});
-stage.addEventListener("pointerdown",e=>{
-  if(fit)return;
-  rx=clamp(e.clientX/innerWidth,0,1);ry=clamp(e.clientY/innerHeight,0,1);
-  rippleAt=performance.now();
-});
 function makeRenderer(){
   const gl=canvas.getContext("webgl",{alpha:false,antialias:false,powerPreference:"high-performance"});
   if(!gl)return null;
@@ -66,6 +61,7 @@ function makeRenderer(){
     attribute vec2 aPosition;
     void main(){gl_Position=vec4(aPosition,0.,1.);}
   `;
+
 
   const fragment=`
     precision highp float;
@@ -79,28 +75,19 @@ function makeRenderer(){
       vec2 span=vec2(min(1.,aspect/artAspect),min(1.,artAspect/aspect))/uZoom;
       vec2 center=clamp(uCenter,span*.5,vec2(1.)-span*.5);
       vec2 uv=center+(screen-.5)*span;
-      float t=uTime;
+      float t=uTime*.65;
       float net=smoothstep(.08,.15,uv.y)*(1.-smoothstep(.63,.69,uv.y));
-      float nx=clamp(uv.x,0.,1.);
-      float ny=clamp((uv.y-.10)/.57,0.,1.);
-      float edge=sin(3.14159*nx);
-      float bow=sin(3.14159*ny);
-      vec2 sway=vec2(
-        .022*sin(uv.y*10.+t*1.45)*bow,
-        .035*sin(uv.x*8.-t*1.85)*bow
-      )*net*edge;
-      float floorMask=smoothstep(.75,.81,uv.y);
-      sway+=vec2(.012*sin(uv.y*18.-t*1.3),.014*sin(uv.x*9.+t*1.5))*floorMask*edge;
-      sway+=vec2(.004*sin(uv.y*15.+t),.003*cos(uv.x*12.-t))*(1.-net)*(1.-floorMask)*edge;
-      uv+=sway*uMotion;
-      vec2 pd=(screen-uPointer)*vec2(aspect,1.);
-      float pl=length(pd);
-      uv+=pd*exp(-pl*12.)*.09*uMotion;
-      vec2 d=(screen-uRipple)*vec2(aspect,1.);
-      float dist=length(d);
-      float radius=uAge*.48;
-      float ring=exp(-23.*abs(dist-radius))*exp(-uAge*.9);
-      uv+=normalize(d+vec2(.0001))*sin((dist-radius)*75.)*ring*.045*uMotion;
+      float bow=sin(3.14159*clamp((uv.y-.10)/.57,0.,1.));
+      float edge=sin(3.14159*clamp(uv.x,0.,1.));
+      vec2 breeze=vec2(
+        .0028*sin(uv.y*7.+t),
+        .0017*sin(uv.x*6.-t*.8)
+      )*net*bow*edge;
+      breeze+=vec2(.0008*sin(uv.y*9.+t*.7),.0005*cos(uv.x*8.-t))*(1.-net)*edge;
+      vec2 pointer=(screen-uPointer)*vec2(aspect,1.);
+      float proximity=exp(-dot(pointer,pointer)*10.);
+      breeze+=pointer*proximity*.008;
+      uv+=breeze*uMotion;
       gl_FragColor=vec4(texture2D(uArt,clamp(uv,0.,1.)).rgb,1.);
     }
   `;
@@ -150,7 +137,7 @@ function render(now){
     gl.drawArrays(gl.TRIANGLES,0,6);
   }else if(!renderer&&!fit){
     const t=now*.001;
-    const wave=reduced.matches?0:Math.sin(t*1.45)*.006;
+    const wave=reduced.matches?0:Math.sin(t*.65)*.0008;
     image.style.transform="scale(1.025) skewX("+wave+"rad)";
   }
   requestAnimationFrame(render);
