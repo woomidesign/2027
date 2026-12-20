@@ -9,7 +9,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fff}
 body{font-family:Arial,sans-serif;color:white}
 .stage{
   --drop:80px;
-  --scale:.92;
+  --scale:.87;
   --scene-height:calc(100vw * 844 / 1040 * var(--scale));
   position:fixed;inset:0;margin:auto 0;height:var(--scene-height);
   transform:translateY(var(--drop));
@@ -18,8 +18,9 @@ body{font-family:Arial,sans-serif;color:white}
 /* Extend only the canopy into the space exposed above the shifted painting. */
 @media (min-aspect-ratio:1040/844){
   .stage{
-    /* Keep the 80px drop, limiting the zoom-out only on very tall displays. */
-    --scene-height:max(calc(100vh * var(--scale)),calc(100vh - var(--drop)));
+    /* Reveal the canopy as we pull back, keeping the court at the lower edge. */
+    --scene-height:calc(100vh * var(--scale));
+    --drop:max(80px,calc(100vh - var(--scene-height)));
     margin:0;bottom:auto;
   }
   .stage::after{
