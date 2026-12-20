@@ -16,6 +16,7 @@ body{font-family:Arial,sans-serif;color:white}
 .stage.ready img{visibility:hidden}
 .stage img{object-fit:cover;object-position:center;user-select:none}
 .stage.fit{background:#fff}
+.stage.fit:not(.ready){background:#174536 url("./artwork-527.webp") center / cover no-repeat}
 .stage.fit canvas{display:block}
 .stage.fit img{object-fit:contain;transform:none!important}
 .stage.ready.fit img{visibility:hidden}
@@ -87,13 +88,22 @@ function makeRenderer(){
       if(uFit>.5){
         vec2 box=vec2(min(1.,artAspect/aspect),min(1.,aspect/artAspect));
         uv=(screen-.5)/box+.5;
-        if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.)))){gl_FragColor=vec4(1.);return;}
+        // Continue the painted edges into the side margins.
+        if(uv.x<0.||uv.x>1.){
+          bool left=uv.x<0.;
+          float distance=left?-uv.x:uv.x-1.;
+          float band=.24;
+          float reflected=band-abs(mod(distance,2.*band)-band);
+          uv.x=left?reflected:1.-reflected;
+          uv.y+=sin(distance*21.+uv.y*11.)*.006*smoothstep(0.,.12,distance)*sin(3.14159*clamp(uv.y,0.,1.));
+        }
+        if(uv.y<0.||uv.y>1.){gl_FragColor=vec4(1.);return;}
       }
       vec3 court=texture2D(uArt,clamp(uv,0.,1.)).rgb;
       float bow=sin(3.14159*clamp((uv.y-.093)/.575,0.,1.));
       float edge=sin(3.14159*clamp(uv.x,0.,1.));
       float t=uTime*.85;
-      vec2 sway=vec2(.006*sin(uv.y*6.+t),.0035*sin(uv.x*5.-t*.8))*bow*edge;
+      vec2 sway=vec2(.0025*sin(uv.y*6.+t),.0015*sin(uv.x*5.-t*.8))*bow*edge;
       vec4 net=texture2D(uNet,clamp(uv+sway,0.,1.));
       gl_FragColor=vec4(mix(court,net.rgb,net.a),1.);
     }
@@ -186,12 +196,12 @@ function drawLeaves(time){
     :Math.max(w/image.naturalWidth,h/image.naturalHeight)*1.015;
   const aw=image.naturalWidth*scale,ah=image.naturalHeight*scale;
   const left=(w-aw)/2,top=(h-ah)/2;
-  ctx.save();ctx.beginPath();ctx.rect(left,top,aw,ah);ctx.clip();
+  ctx.save();ctx.beginPath();ctx.rect(fit?0:left,top,fit?w:aw,ah);ctx.clip();
   leaves.forEach(leaf=>{
     const p=(time/leaf.duration+leaf.phase)%1;
     const fade=Math.min(1,p*15,(1-p)*12);
     const wave=time*1.15+leaf.turn;
-    const x=left+aw*(leaf.x+.12*p+.045*Math.sin(wave));
+    const x=fit?w*(leaf.x+.12*p+.045*Math.sin(wave)):left+aw*(leaf.x+.12*p+.045*Math.sin(wave));
     const y=top+ah*(leaf.start+(1.02-leaf.start)*p);
     const size=aw*leaf.size;
     ctx.save();ctx.globalAlpha=.86*fade;ctx.translate(x,y);
