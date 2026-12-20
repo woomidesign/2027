@@ -11,7 +11,7 @@ body{font-family:Arial,sans-serif;color:white}
 @keyframes reveal{from{opacity:0}to{opacity:1}}
 .stage canvas,.stage img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .stage canvas{opacity:0}
-.stage.ready canvas{opacity:1}
+.stage.ready canvas,.stage canvas.sides{opacity:1}
 .stage canvas.leaves{opacity:1;z-index:1;pointer-events:none}
 .stage.ready img{visibility:hidden}
 .stage img{object-fit:contain;object-position:center;user-select:none}
@@ -30,19 +30,20 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
 @media(prefers-reduced-motion:reduce){.stage,.hint{animation:none}}
 </style></head><body>
 <main class="stage fit" aria-label="Interactive painting, See through">
+<canvas class="sides" aria-hidden="true"></canvas>
 <img src="./artwork-527.webp" alt="See through, 2017, a painted green court and white net" draggable="false">
-<canvas aria-hidden="true"></canvas><canvas class="leaves" aria-hidden="true"></canvas></main>
+<canvas class="painting" aria-hidden="true"></canvas><canvas class="leaves" aria-hidden="true"></canvas></main>
 <div class="hint" aria-hidden="true">Leaves in the breeze</div>
 <div class="controls">
 <button id="motion" aria-pressed="true">Pause motion</button>
 <button id="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
 </div><script>
-const stage=document.querySelector(".stage"),canvas=stage.querySelector("canvas"),image=stage.querySelector("img");
+const stage=document.querySelector(".stage"),canvas=stage.querySelector(".painting"),image=stage.querySelector("img");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const courtImage=new Image(),netImage=new Image();
 courtImage.src="./court.webp";netImage.src="./net-layer.webp";
-let fit=true,playing=!reduced.matches,elapsed=0,lastTime=0,renderer=null,px=.5,py=.5,tx=.5,ty=.5,rx=.5,ry=.5,rippleAt=-10000;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let playing=!reduced.matches,elapsed=0,lastTime=0,renderer=null;
+
 const motionButton=document.querySelector("#motion");
 motionButton.textContent=playing?"Pause motion":"Play motion";
 motionButton.setAttribute("aria-pressed",String(playing));
@@ -53,26 +54,67 @@ document.querySelector("#fullscreen").onclick=async()=>{
     else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
   }catch(e){console.info("Fullscreen unavailable")}
 };
-stage.addEventListener("pointermove",e=>{
-  tx=clamp(e.clientX/innerWidth,0,1);ty=clamp(e.clientY/innerHeight,0,1);
-});
-stage.addEventListener("pointerleave",()=>{tx=.5;ty=.5});
+
+// The painting is always contained using one uniform scale. Only the space
+// outside its left and right edges receives the newly painted artwork.
+const sides=stage.querySelector(".sides"), panorama=new Image();
+sides.width=sides.height=1;
+const sideCtx=sides.getContext("2d");
+const seams=[
+  [[0,0],[87,79],[113,106],[139,131],[166,156],[195,182],[222,208],
+   [246,233],[271,257],[298,284],[331,313],[361,340],[388,367],[419,394],
+   [446,420],[477,448],[502,473],[528,498],[562,528],[648,616],
+   [683,645],[712,672],[749,706],[784,742],[818,779],[844,809]],
+  [[0,0],[89,79],[112,106],[140,131],[166,156],[191,181],[222,207],
+   [248,234],[278,260],[303,285],[329,311],[355,337],[383,363],[411,389],
+   [440,416],[468,442],[496,467],[518,491],[550,522],[642,611],
+   [677,644],[706,671],[738,701],[773,735],[814,776],[844,809]]
+];
+function paintMargins(){
+  if(!panorama.naturalWidth || !sideCtx)return;
+  const dpr=Math.min(devicePixelRatio||1,1.5);
+  const w=Math.round(innerWidth*dpr), h=Math.round(innerHeight*dpr);
+  const margin=(w-h*1040/844)/2;
+  if(margin<=0){sides.width=1;sides.height=1;return}
+  sides.width=w;sides.height=h;
+  const ctx=sideCtx;
+  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingQuality="high";
+  // Registration marks match the horizontal threads and court lines at
+  // the two joins. The inner artwork and animated layers stay untouched.
+  for(const right of [0,1]){
+    const map=seams[right];
+    const boundary=right?w-margin:margin;
+    const scale=Math.max(h/809,(margin+2)/461);
+    const overlap=42;
+    const srcWidth=Math.min(463,Math.ceil((margin+2)/scale))+overlap;
+    for(let i=1;i<map.length;i++){
+      const [y0,v0]=map[i-1], [y1,v1]=map[i];
+      const from=Math.round(y0*h/844), to=Math.round(y1*h/844);
+      const slope=right?7:-6;
+      const x=(right?1467:473)+slope*Math.max(0,(y0+y1-1290)/398);
+      if(to<=from)continue;
+      const dw=srcWidth*scale;
+      ctx.drawImage(panorama,right?x-overlap:x-srcWidth+overlap,v0,srcWidth,v1-v0,
+        right?boundary-overlap*scale:boundary+overlap*scale-dw,from,dw,to-from);
+    }
+  }
+}
+panorama.onload=paintMargins;
+panorama.src="./see-through-sides.jpg";
+window.addEventListener("resize",paintMargins);
 function makeRenderer(){
-  const gl=canvas.getContext("webgl",{alpha:false,antialias:false,powerPreference:"high-performance"});
+  const gl=canvas.getContext("webgl",{alpha:true,antialias:false,powerPreference:"high-performance"});
   if(!gl)return null;
   const vertex=`
     attribute vec2 aPosition;
     void main(){gl_Position=vec4(aPosition,0.,1.);}
   `;
-
-
-
-
   const fragment=`
     precision highp float;
     uniform sampler2D uArt,uNet;
-    uniform vec2 uSize,uCenter,uImageSize;
-    uniform float uTime,uZoom,uFit;
+    uniform vec2 uSize,uImageSize;
+    uniform float uTime,uSides;
     vec3 paint(vec2 p){
       p=clamp(p,0.,1.);
       vec3 court=texture2D(uArt,p).rgb;
@@ -91,10 +133,16 @@ function makeRenderer(){
       vec2 box=vec2(min(1.,artAspect/aspect),min(1.,aspect/artAspect));
       vec2 uv=(screen-.5)/box+.5;
       if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.){
-        gl_FragColor=vec4(1.,1.,1.,1.);return;
+        gl_FragColor=vec4(0.);return;
       }
       vec3 c=paint(uv);
-      gl_FragColor=vec4(c,1.);
+      // Feather the photographic border into the painted continuation.
+      float foliage=1.-smoothstep(.080,.099,uv.y);
+      float court=smoothstep(.673,.69,uv.y)*(1.-smoothstep(.738,.76,uv.y));
+      float width=6.+30.*foliage+20.*court;
+      float inset=min(uv.x,1.-uv.x)*uImageSize.x;
+      float alpha=mix(1.,smoothstep(1.5,width,inset),uSides);
+      gl_FragColor=vec4(c*alpha,alpha);
     }
   `;
   function shader(type,source){
@@ -114,7 +162,7 @@ function makeRenderer(){
     const pos=gl.getAttribLocation(program,"aPosition");
     gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
     const uniforms={};
-    ["uSize","uCenter","uPointer","uRipple","uImageSize","uTime","uZoom","uEnergy","uAge","uMotion","uFit","uNet"].forEach(k=>uniforms[k]=gl.getUniformLocation(program,k));
+    ["uSize","uImageSize","uTime","uNet","uSides"].forEach(k=>uniforms[k]=gl.getUniformLocation(program,k));
     const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -181,16 +229,15 @@ function drawLeaves(time){
   }
   const ctx=leafCtx;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-  const scale=fit?Math.min(w/image.naturalWidth,h/image.naturalHeight)
-    :Math.max(w/image.naturalWidth,h/image.naturalHeight)*1.015;
+  const scale=Math.min(w/image.naturalWidth,h/image.naturalHeight);
   const aw=image.naturalWidth*scale,ah=image.naturalHeight*scale;
-  const left=(w-aw)/2,top=(h-ah)/2;
-  ctx.save();ctx.beginPath();ctx.rect(left,top,aw,ah);ctx.clip();
+  const top=(h-ah)/2;
+  ctx.save();ctx.beginPath();ctx.rect(0,top,w,ah);ctx.clip();
   leaves.forEach(leaf=>{
     const p=(time/leaf.duration+leaf.phase)%1;
     const fade=Math.min(1,p*15,(1-p)*12);
     const wave=time*1.15+leaf.turn;
-    const x=left+aw*(leaf.x+.12*p+.045*Math.sin(wave));
+    const x=w*(leaf.x+.12*p+.045*Math.sin(wave));
     const y=top+ah*(leaf.start+(1.02-leaf.start)*p);
     const size=aw*leaf.size;
     ctx.save();ctx.globalAlpha=.86*fade;ctx.translate(x,y);
@@ -206,22 +253,15 @@ function render(now){
   if(lastTime&&playing)elapsed+=Math.min(.05,(now-lastTime)*.001);
   lastTime=now;
   drawLeaves(elapsed);
-  const ease=reduced.matches?1:.09;
-  px+=(tx-px)*ease;py+=(ty-py)*ease;
   if(renderer){
     const {gl,uniforms:u}=renderer;
     const dpr=Math.min(devicePixelRatio||1,1.5);
     const w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}
     gl.uniform2f(u.uSize,w,h);gl.uniform2f(u.uImageSize,image.naturalWidth,image.naturalHeight);
-    gl.uniform2f(u.uCenter,.5,.5);gl.uniform2f(u.uPointer,px,py);gl.uniform2f(u.uRipple,rx,ry);
-    gl.uniform1f(u.uTime,elapsed);gl.uniform1f(u.uZoom,1.0);gl.uniform1f(u.uFit,fit?1:0);
-    gl.uniform1f(u.uEnergy,1);gl.uniform1f(u.uAge,clamp((now-rippleAt)*.001,0,10));
-    gl.uniform1f(u.uMotion,1);
+    gl.uniform1f(u.uTime,elapsed);
+    gl.uniform1f(u.uSides,sideCtx && sides.width===w && w/h>1040/844 ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES,0,6);
-  }else if(!renderer){
-    const t=now*.001;
-    image.style.transform="none";
   }
   requestAnimationFrame(render);
 }
