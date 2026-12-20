@@ -7,7 +7,22 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fff}
 body{font-family:Arial,sans-serif;color:white}
-.stage{position:fixed;inset:0;overflow:hidden;touch-action:none;animation:reveal 1.2s ease-out both}
+.stage{
+  --drop:80px;
+  position:fixed;inset:0;transform:translateY(var(--drop));
+  overflow:visible;touch-action:none;animation:reveal 1.2s ease-out both
+}
+/* Extend only the canopy into the space exposed above the shifted painting. */
+@media (min-aspect-ratio:1040/844){
+  .stage::after{
+    content:"";position:absolute;pointer-events:none;
+    top:calc(-1 * var(--drop));left:0;right:0;height:calc(var(--drop) + 7.5%);
+    background:#407f68 url("./upper-green.jpg") center bottom no-repeat;
+    background-size:max(100%,240vh) max(100%,32.7vh);
+    -webkit-mask-image:linear-gradient(black calc(var(--drop) + 2px),transparent 100%);
+    mask-image:linear-gradient(black calc(var(--drop) + 2px),transparent 100%);
+  }
+}
 @keyframes reveal{from{opacity:0}to{opacity:1}}
 .stage canvas,.stage img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .stage canvas{opacity:0}
