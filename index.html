@@ -101,10 +101,20 @@ function makeRenderer(){
       }
       vec2 outside=max(max(-uv,uv-1.),vec2(0.));
       float distance=max(outside.x,outside.y);
-      if(distance<.00001){gl_FragColor=vec4(paint(uv),1.);return;}
-      // Continue the painted texture beyond the original bounds.
-      vec2 p=1.-abs(mod(uv,2.)-1.);
-      vec3 c=paint(p);
+      // Repeat overlapping interior brushwork to continue the court at its edges.
+      // Crossfading the overlaps avoids mirrored corners and dark border lines.
+      float y=clamp(uv.y,0.,1.);
+      float base=uv.x<.5?.07:.81;
+      float period=.12;
+      float phase=mod(uv.x-base,period);
+      float blend=smoothstep(period-.025,period,phase);
+      vec3 extended=mix(paint(vec2(base+phase,y)),
+                        paint(vec2(base+phase-period,y)),blend);
+      float left=1.-smoothstep(.055,.09,uv.x);
+      float right=smoothstep(.89,.925,uv.x);
+      float edgeBlend=max(left,right);
+      vec3 original=paint(clamp(uv,0.,1.));
+      vec3 c=mix(original,extended,edgeBlend);
       gl_FragColor=vec4(c,1.);
     }
   `;
