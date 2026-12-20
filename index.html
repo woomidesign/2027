@@ -16,7 +16,7 @@ body{font-family:Arial,sans-serif;color:white}
 .stage.ready img{visibility:hidden}
 .stage img{object-fit:cover;object-position:center;user-select:none}
 .stage.fit{background:#fff}
-.stage.fit:not(.ready){background:#174536 url("./artwork-527.webp") center / cover no-repeat}
+.stage.fit:not(.ready){background:#fff}
 .stage.fit canvas{display:block}
 .stage.fit img{object-fit:contain;transform:none!important}
 .stage.ready.fit img{visibility:hidden}
@@ -29,20 +29,20 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
 @keyframes hide{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.stage,.hint{animation:none}}
 </style></head><body>
-<main class="stage" aria-label="Interactive painting, See through">
+<main class="stage fit" aria-label="Interactive painting, See through">
 <img src="./artwork-527.webp" alt="See through, 2017, a painted green court and white net" draggable="false">
 <canvas aria-hidden="true"></canvas><canvas class="leaves" aria-hidden="true"></canvas></main>
 <div class="hint" aria-hidden="true">Leaves in the breeze</div>
 <div class="controls">
 <button id="motion" aria-pressed="true">Pause motion</button>
-<button id="fit" aria-pressed="false">Fit artwork</button>
+<button id="fit" aria-pressed="true">Fill screen</button>
 <button id="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
 </div><script>
 const stage=document.querySelector(".stage"),canvas=stage.querySelector("canvas"),image=stage.querySelector("img");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const courtImage=new Image(),netImage=new Image();
 courtImage.src="./court.webp";netImage.src="./net-layer.webp";
-let fit=false,playing=true,elapsed=0,lastTime=0,renderer=null,px=.5,py=.5,tx=.5,ty=.5,rx=.5,ry=.5,rippleAt=-10000;
+let fit=true,playing=true,elapsed=0,lastTime=0,renderer=null,px=.5,py=.5,tx=.5,ty=.5,rx=.5,ry=.5,rippleAt=-10000;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fitButton=document.querySelector("#fit");
 const motionButton=document.querySelector("#motion");
@@ -102,21 +102,9 @@ function makeRenderer(){
       vec2 outside=max(max(-uv,uv-1.),vec2(0.));
       float distance=max(outside.x,outside.y);
       if(distance<.00001){gl_FragColor=vec4(paint(uv),1.);return;}
-      // Diffuse the sampled edge into the surrounding space.
-      vec2 p=uv;
-      if(p.x<0.)p.x=-p.x;
-      if(p.x>1.)p.x=2.-p.x;
-      if(p.y<0.)p.y=-p.y;
-      if(p.y>1.)p.y=2.-p.y;
-      p=clamp(p,0.,1.);
-      float radius=.035*smoothstep(0.,.085,distance);
-      vec2 r=vec2(radius,radius*artAspect);
-      vec3 c=texture2D(uArt,p).rgb*.20;
-      c+=(texture2D(uArt,clamp(p+vec2(r.x,0.),0.,1.)).rgb+texture2D(uArt,clamp(p-vec2(r.x,0.),0.,1.)).rgb
-         +texture2D(uArt,clamp(p+vec2(0.,r.y),0.,1.)).rgb+texture2D(uArt,clamp(p-vec2(0.,r.y),0.,1.)).rgb)*.12;
-      c+=(texture2D(uArt,clamp(p+r,0.,1.)).rgb+texture2D(uArt,clamp(p-r,0.,1.)).rgb
-         +texture2D(uArt,clamp(p+vec2(r.x,-r.y),0.,1.)).rgb+texture2D(uArt,clamp(p+vec2(-r.x,r.y),0.,1.)).rgb)*.08;
-      c=mix(c,paint(p),1.-smoothstep(0.,.035,distance));
+      // Continue the painted texture beyond the original bounds.
+      vec2 p=1.-abs(mod(uv,2.)-1.);
+      vec3 c=paint(p);
       gl_FragColor=vec4(c,1.);
     }
   `;
