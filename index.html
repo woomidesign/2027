@@ -29,20 +29,20 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
 @keyframes hide{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.stage,.hint{animation:none}}
 </style></head><body>
-<main class="stage fit" aria-label="Interactive painting, See through">
+<main class="stage" aria-label="Interactive painting, See through">
 <img src="./artwork-527.webp" alt="See through, 2017, a painted green court and white net" draggable="false">
 <canvas aria-hidden="true"></canvas><canvas class="leaves" aria-hidden="true"></canvas></main>
 <div class="hint" aria-hidden="true">Leaves in the breeze</div>
 <div class="controls">
 <button id="motion" aria-pressed="true">Pause motion</button>
-<button id="fit" aria-pressed="true">Fill screen</button>
+<button id="fit" aria-pressed="false">Fit artwork</button>
 <button id="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
 </div><script>
 const stage=document.querySelector(".stage"),canvas=stage.querySelector("canvas"),image=stage.querySelector("img");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const courtImage=new Image(),netImage=new Image();
 courtImage.src="./court.webp";netImage.src="./net-layer.webp";
-let fit=true,playing=true,elapsed=0,lastTime=0,renderer=null,px=.5,py=.5,tx=.5,ty=.5,rx=.5,ry=.5,rippleAt=-10000;
+let fit=false,playing=true,elapsed=0,lastTime=0,renderer=null,px=.5,py=.5,tx=.5,ty=.5,rx=.5,ry=.5,rippleAt=-10000;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fitButton=document.querySelector("#fit");
 const motionButton=document.querySelector("#motion");
@@ -238,7 +238,7 @@ function render(now){
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}
     gl.uniform2f(u.uSize,w,h);gl.uniform2f(u.uImageSize,image.naturalWidth,image.naturalHeight);
     gl.uniform2f(u.uCenter,.5,.5);gl.uniform2f(u.uPointer,px,py);gl.uniform2f(u.uRipple,rx,ry);
-    gl.uniform1f(u.uTime,elapsed);gl.uniform1f(u.uZoom,1.015);gl.uniform1f(u.uFit,fit?1:0);
+    gl.uniform1f(u.uTime,elapsed);gl.uniform1f(u.uZoom,1.0);gl.uniform1f(u.uFit,fit?1:0);
     gl.uniform1f(u.uEnergy,1);gl.uniform1f(u.uAge,clamp((now-rippleAt)*.001,0,10));
     gl.uniform1f(u.uMotion,1);
     gl.drawArrays(gl.TRIANGLES,0,6);
