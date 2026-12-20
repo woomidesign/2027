@@ -14,7 +14,7 @@ body{font-family:Arial,sans-serif;color:white}
 .stage.ready canvas{opacity:1}
 .stage canvas.leaves{opacity:1;z-index:1;pointer-events:none}
 .stage.ready img{visibility:hidden}
-.stage img{object-fit:cover;object-position:center;user-select:none}
+.stage img{object-fit:contain;object-position:center;user-select:none}
 .stage.fit{background:#fff}
 .stage.fit:not(.ready){background:#fff}
 .stage.fit canvas{display:block}
@@ -30,28 +30,23 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
 @media(prefers-reduced-motion:reduce){.stage,.hint{animation:none}}
 </style></head><body>
 <main class="stage fit" aria-label="Interactive painting, See through">
-<img src="./painting-expanded.webp" alt="See through, 2017, a painted green court and white net" draggable="false">
+<img src="./artwork-527.webp" alt="See through, 2017, a painted green court and white net" draggable="false">
 <canvas aria-hidden="true"></canvas><canvas class="leaves" aria-hidden="true"></canvas></main>
 <div class="hint" aria-hidden="true">Leaves in the breeze</div>
 <div class="controls">
 <button id="motion" aria-pressed="true">Pause motion</button>
-<button id="fit" aria-pressed="true">Fill screen</button>
 <button id="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
 </div><script>
 const stage=document.querySelector(".stage"),canvas=stage.querySelector("canvas"),image=stage.querySelector("img");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const courtImage=new Image(),netImage=new Image();
-courtImage.src="./court-expanded.webp";netImage.src="./net-expanded.webp";
-let fit=true,playing=true,elapsed=0,lastTime=0,renderer=null,px=.5,py=.5,tx=.5,ty=.5,rx=.5,ry=.5,rippleAt=-10000;
+courtImage.src="./court.webp";netImage.src="./net-layer.webp";
+let fit=true,playing=!reduced.matches,elapsed=0,lastTime=0,renderer=null,px=.5,py=.5,tx=.5,ty=.5,rx=.5,ry=.5,rippleAt=-10000;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const fitButton=document.querySelector("#fit");
 const motionButton=document.querySelector("#motion");
+motionButton.textContent=playing?"Pause motion":"Play motion";
+motionButton.setAttribute("aria-pressed",String(playing));
 motionButton.onclick=()=>{playing=!playing;motionButton.textContent=playing?"Pause motion":"Play motion";motionButton.setAttribute("aria-pressed",String(playing))};
-fitButton.onclick=()=>{
-  fit=!fit;stage.classList.toggle("fit",fit);
-  fitButton.textContent=fit?"Fill screen":"Fit artwork";
-  fitButton.setAttribute("aria-pressed",String(fit));
-};
 document.querySelector("#fullscreen").onclick=async()=>{
   try{
     if(document.fullscreenElement)await document.exitFullscreen();
@@ -92,19 +87,12 @@ function makeRenderer(){
       vec2 screen=vec2(gl_FragCoord.x/uSize.x,1.-gl_FragCoord.y/uSize.y);
       float aspect=uSize.x/uSize.y;
       float artAspect=uImageSize.x/uImageSize.y;
-      vec2 uv;
-      if(uFit>.5){
-        vec2 box=vec2(min(1.,aspect/artAspect),1.);
-        uv=(screen-.5)/box+.5;
-        if(aspect>=artAspect)uv.x=screen.x;
-      }else{
-        vec2 span=vec2(min(1.,aspect/artAspect),min(1.,artAspect/aspect));
-        uv=.5+(screen-.5)*span;
-      }
+      // Uniform scaling preserves the original aspect ratio at every viewport size.
+      vec2 box=vec2(min(1.,artAspect/aspect),min(1.,aspect/artAspect));
+      vec2 uv=(screen-.5)/box+.5;
       if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.){
-        gl_FragColor=vec4(.055,.25,.20,1.);return;
+        gl_FragColor=vec4(1.,1.,1.,1.);return;
       }
-      uv.y-=.0225*sin(3.14159265*uv.y);
       vec3 c=paint(uv);
       gl_FragColor=vec4(c,1.);
     }
@@ -197,12 +185,12 @@ function drawLeaves(time){
     :Math.max(w/image.naturalWidth,h/image.naturalHeight)*1.015;
   const aw=image.naturalWidth*scale,ah=image.naturalHeight*scale;
   const left=(w-aw)/2,top=(h-ah)/2;
-  ctx.save();ctx.beginPath();ctx.rect(fit?0:left,top,fit?w:aw,ah);ctx.clip();
+  ctx.save();ctx.beginPath();ctx.rect(left,top,aw,ah);ctx.clip();
   leaves.forEach(leaf=>{
     const p=(time/leaf.duration+leaf.phase)%1;
     const fade=Math.min(1,p*15,(1-p)*12);
     const wave=time*1.15+leaf.turn;
-    const x=fit?w*(leaf.x+.12*p+.045*Math.sin(wave)):left+aw*(leaf.x+.12*p+.045*Math.sin(wave));
+    const x=left+aw*(leaf.x+.12*p+.045*Math.sin(wave));
     const y=top+ah*(leaf.start+(1.02-leaf.start)*p);
     const size=aw*leaf.size;
     ctx.save();ctx.globalAlpha=.86*fade;ctx.translate(x,y);
