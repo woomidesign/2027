@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#174536">
 <title>See through — Portfolio 2027</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&amp;family=Inter:wght@400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&amp;family=Inter:wght@300;400&amp;display=swap">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fff}
@@ -18,7 +18,7 @@ body{font-family:Arial,sans-serif;color:white}
   transform:translateY(var(--drop));
   overflow:visible;touch-action:none;animation:reveal 1.2s ease-out both
 }
-/* Center both lines between the canopy and the net (9.5%), then lift by 2px. */
+/* Center the intro between the canopy and the net, with a 2px optical lift. */
 .intro{
   position:absolute;z-index:2;left:0;right:0;padding:0 20px;text-align:center;
   top:calc((9.5% - var(--canopy)) / 2 - 2px);transform:translateY(-50%);
@@ -35,7 +35,10 @@ body{font-family:Arial,sans-serif;color:white}
   text-wrap:balance;text-shadow:0 1px 5px rgb(5 40 28 / 65%);
 }
 .intro p span{white-space:nowrap}
-@media (max-width:760px),(max-height:550px){
+.intro .focus{
+  font-weight:300;font-size:min(18px,4.25vw);line-height:24px;margin-top:6px;
+}
+@media (max-width:760px),(max-height:620px){
   .headline{font-size:min(13vw,14vh);line-height:1.0202;letter-spacing:-.01em}
 }
 .stage::after{
@@ -54,10 +57,19 @@ body{font-family:Arial,sans-serif;color:white}
     --canopy:var(--drop);
     margin:0;bottom:auto;
   }
+  /* Preserve the original heading and subtitle position when the new
+     30px line fits below them. On shorter screens center all three. */
+  .intro{transform:translateY(calc(-50% + clamp(0px,13.8vh - 100px,15px)))}
+}
+@media (max-height:490px) and (min-aspect-ratio:1040/844){
+  .headline{font-size:min(10vw,12vh)}
+  .intro p{line-height:1.2}
+  .intro .focus{font-size:min(16px,4.25vw);line-height:1.2;margin-top:3px}
 }
 @media (max-width:640px) and (min-aspect-ratio:1040/844){
-  .headline{font-size:min(10vw,11vh)}
-  .intro p{line-height:1.2}
+  .headline{font-size:min(10vw,9vh)}
+  .intro p{line-height:1.15;margin-top:2px}
+  .intro .focus{font-size:min(15px,4.25vw);line-height:1.2;margin-top:2px}
 }
 @keyframes reveal{from{opacity:0}to{opacity:1}}
 .stage canvas,.stage img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
@@ -91,6 +103,7 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
 <header class="intro">
   <h1 class="headline">Craft meets AI</h1>
   <p>I turn AI capabilities into <span>real products</span> through rapid prototyping.</p>
+  <p class="focus">Interaction patterns · Usability · Visual craft</p>
 </header>
 </main>
 <div class="hint" aria-hidden="true">Leaves in the breeze</div>
