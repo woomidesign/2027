@@ -31,10 +31,13 @@ body{font-family:Arial,sans-serif;color:white}
 }
 .intro p{
   margin:4px auto 0;font-family:"Inter",Arial,sans-serif;
-  font-size:18px;font-weight:400;line-height:1.4;color:#fff;
+  font-size:20px;font-weight:400;line-height:1.26;color:#fff;
   text-wrap:balance;text-shadow:0 1px 5px rgb(5 40 28 / 65%);
 }
 .intro p span{white-space:nowrap}
+@media (max-width:660px){
+  .intro p:first-of-type{margin-inline:-10px;letter-spacing:-.1px}
+}
 .intro .focus{
   font-weight:300;font-size:16px;line-height:24px;margin-top:6px;color:#f3f3f3;
   transform:translateY(4px);
@@ -67,12 +70,12 @@ body{font-family:Arial,sans-serif;color:white}
 }
 @media (max-height:490px) and (min-aspect-ratio:1040/844){
   .headline{font-size:min(10vw,12vh)}
-  .intro p{line-height:1.2}
+  .intro p{line-height:1.08}
   .intro .focus{line-height:1.2;margin-top:3px}
 }
 @media (max-width:640px) and (min-aspect-ratio:1040/844){
   .headline{font-size:min(10vw,9vh)}
-  .intro p{line-height:1.15;margin-top:2px}
+  .intro p{line-height:1.035;margin-top:2px}
   .intro .focus{line-height:1.2;margin-top:2px}
 }
 @keyframes reveal{from{opacity:0}to{opacity:1}}
