@@ -18,10 +18,10 @@ body{font-family:Arial,sans-serif;color:white}
   transform:translateY(var(--drop));
   overflow:visible;touch-action:none;animation:reveal 1.2s ease-out both
 }
-/* The first thread of the net is 9.5% down the painting. */
+/* Center both lines between the canopy and the net (9.5%), then lift by 8px. */
 .intro{
   position:absolute;z-index:2;left:0;right:0;padding:0 20px;text-align:center;
-  top:calc(4.75% - var(--canopy) / 2);transform:translateY(-50%);
+  top:calc((9.5% - var(--canopy)) / 2 - 8px);transform:translateY(-50%);
 }
 .headline{
   margin:0;white-space:nowrap;
@@ -54,7 +54,6 @@ body{font-family:Arial,sans-serif;color:white}
     --canopy:var(--drop);
     margin:0;bottom:auto;
   }
-  .intro{top:auto;bottom:calc(90.5% + 3vh);transform:none}
 }
 @media (max-width:640px) and (min-aspect-ratio:1040/844){
   .headline{font-size:min(10vw,11vh)}
