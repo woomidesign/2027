@@ -9,7 +9,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fff}
 body{font-family:Arial,sans-serif;color:white}
 .stage{
   --drop:80px;
-  --scale:.75;
+  --scale:.80;
   --scene-height:calc(100vw * 844 / 1040 * var(--scale));
   position:fixed;inset:0;margin:auto 0;height:var(--scene-height);
   transform:translateY(var(--drop));
@@ -54,9 +54,10 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
 @media(prefers-reduced-motion:reduce){.stage,.hint{animation:none}}
 </style></head><body>
 <main class="stage fit" aria-label="Interactive painting, See through">
-<canvas class="sides" aria-hidden="true"></canvas>
 <img src="./artwork-527.webp" alt="See through, 2017, a painted green court and white net" draggable="false">
-<canvas class="painting" aria-hidden="true"></canvas><canvas class="leaves" aria-hidden="true"></canvas></main>
+<canvas class="painting" aria-hidden="true"></canvas>
+<canvas class="sides" aria-hidden="true"></canvas>
+<canvas class="leaves" aria-hidden="true"></canvas></main>
 <div class="hint" aria-hidden="true">Leaves in the breeze</div>
 <div class="controls">
 <button id="motion" aria-pressed="true">Pause motion</button>
@@ -79,58 +80,93 @@ document.querySelector("#fullscreen").onclick=async()=>{
   }catch(e){console.info("Fullscreen unavailable")}
 };
 
-// The painting is always contained using one uniform scale. Only the space
-// outside its left and right edges receives the newly painted artwork.
+// Coordinates in the 1040 × 844 painting and the 1942 × 809 panorama.
+// Each row marks [painting y, panorama y, panorama x at the painting edge].
+// Match the *same* threads about three cells inside the painting, where the
+// panorama still follows the original brushwork, away from the scan border.
 const sides=stage.querySelector(".sides"), panorama=new Image();
-sides.width=sides.height=1;
 const sideCtx=sides.getContext("2d");
 let sceneWidth=stage.clientWidth,sceneHeight=stage.clientHeight;
+const registration=[
+  [[0,0,473],[87,79.7,472.6],[113,106.5,472.7],[139,131,472.8],
+   [166,156.7,472.8],[195,184.2,472.8],[222,210,472.8],[246,232.8,472.8],
+   [271,256.8,472.9],[298,282.8,473],[331,313.8,473],[361,342.2,473],
+   [388,367.5,473],[419,396.7,473],[446,422.5,473],[477,451,473],
+   [502,474.5,472.8],[528,498.5,472.8],[562,530.4,472.7],[648,616.4,472.4],
+   [683,647.5,471.9],[712,674.2,472],[749,708.3,471.9],[784,744.6,471.5],
+   [818,780.8,470.9],[844,809,470.6]],
+  [[0,0,1466],[89,81.6,1466],[112,105.8,1466],[140,131.8,1466.2],
+   [166,156.3,1466.2],[191,180.8,1466.3],[222,210,1466.3],[248,235,1466.3],
+   [278,263.1,1466.3],[303,287.4,1466.3],[329,312.3,1466.3],[355,337,1466.3],
+   [383,363.3,1466.3],[411,389.6,1466.5],[440,417.1,1466.6],[468,444,1467],
+   [496,470,1467.3],[518,491.4,1467.6],[550,522.5,1468],[642,613,1468.8],
+   [677,645.5,1469],[706,671.6,1469.3],[738,701.8,1469.5],[773,736.5,1470],
+   [814,777.4,1470.6],[844,809,1470.8]]
+];
+const extension=484, overlap=136, panel=extension+overlap;
+const panels=document.createElement("canvas");
+function preparePanels(){
+  panels.width=panel*2;panels.height=844;
+  const ctx=panels.getContext("2d");
+  // Interpolate continuously down the mesh so diagonal lines never jump
+  // sideways at a row boundary. Cache at the painting's native resolution.
+  const ratio=panorama.naturalHeight/844;
+  registration.forEach((marks,right)=>{
+    let i=1;
+    for(let y=0;y<844;y++){
+      while(y>marks[i][0])i++;
+      const [y0,v0,x0]=marks[i-1], [y1,v1,x1]=marks[i];
+      const t=(y-y0)/(y1-y0);
+      const v=v0+t*(v1-v0), x=x0+t*(x1-x0);
+      ctx.drawImage(panorama,x-(right?overlap:extension)*ratio,Math.min(v,808),
+                    panel*ratio,1,right*panel,y,panel,1);
+    }
+  });
+  // The sides go above both the moving canvas and its static fallback.
+  // Keep the outermost pixels covered and ease out well inside the artwork.
+  const fade=ctx.createLinearGradient(extension,0,extension+2*overlap,0);
+  for(let i=0;i<=12;i++){
+    const t=i/12,a=t*t*(3-2*t),stop=(12+t*(overlap-12))/(2*overlap);
+    fade.addColorStop(stop,'rgba(0,0,0,'+a+')');
+    fade.addColorStop(1-stop,'rgba(0,0,0,'+a+')');
+  }
+  ctx.globalCompositeOperation="destination-out";
+  ctx.fillStyle=fade;ctx.fillRect(0,0,panels.width,844);
+  paintMargins();
+}
+function paintMargins(){
+  if(!sideCtx||!panorama.naturalWidth||panels.height!==844)return;
+  const dpr=Math.min(devicePixelRatio||1,1.5);
+  const w=Math.round(sceneWidth*dpr),h=Math.round(sceneHeight*dpr);
+  const scale=h/844,margin=(w-1040*scale)/2;
+  if(margin<=0){sides.width=sides.height=1;return}
+  if(sides.width===w&&sides.height===h)return;
+  sides.width=w;sides.height=h;
+  const ctx=sideCtx;
+  ctx.imageSmoothingQuality="medium";
+  for(const right of [0,1]){
+    const start=right?w-margin-overlap*scale:margin-extension*scale;
+    ctx.drawImage(panels,right*panel,0,panel,844,start,0,panel*scale,h);
+  }
+  // On ultrawide windows distribute any extra width toward the outside,
+  // leaving the whole overlap at the original painting's scale.
+  const stretch=margin/(extension*scale);
+  if(stretch>1){
+    const sourceX=x=>extension*x/(x+(margin-x)*stretch);
+    for(let x=0;x<Math.ceil(margin);x++){
+      const u=sourceX(x),sw=sourceX(x+1)-u;
+      ctx.drawImage(panels,u,0,sw,844,x,0,1,h);
+      ctx.drawImage(panels,2*panel-u-sw,0,sw,844,w-1-x,0,1,h);
+    }
+  }
+}
 function resizeScene(){
   sceneWidth=stage.clientWidth;
   sceneHeight=stage.clientHeight;
   paintMargins();
 }
-const seams=[
-  [[0,0],[87,79],[113,106],[139,131],[166,156],[195,182],[222,208],
-   [246,233],[271,257],[298,284],[331,313],[361,340],[388,367],[419,394],
-   [446,420],[477,448],[502,473],[528,498],[562,528],[648,616],
-   [683,645],[712,672],[749,706],[784,742],[818,779],[844,809]],
-  [[0,0],[89,79],[112,106],[140,131],[166,156],[191,181],[222,207],
-   [248,234],[278,260],[303,285],[329,311],[355,337],[383,363],[411,389],
-   [440,416],[468,442],[496,467],[518,491],[550,522],[642,611],
-   [677,644],[706,671],[738,701],[773,735],[814,776],[844,809]]
-];
-function paintMargins(){
-  if(!panorama.naturalWidth || !sideCtx)return;
-  const dpr=Math.min(devicePixelRatio||1,1.5);
-  const w=Math.round(sceneWidth*dpr), h=Math.round(sceneHeight*dpr);
-  const margin=(w-h*1040/844)/2;
-  if(margin<=0){sides.width=1;sides.height=1;return}
-  sides.width=w;sides.height=h;
-  const ctx=sideCtx;
-  ctx.imageSmoothingEnabled=true;
-  ctx.imageSmoothingQuality="high";
-  // Registration marks match the horizontal threads and court lines at
-  // the two joins. The inner artwork and animated layers stay untouched.
-  for(const right of [0,1]){
-    const map=seams[right];
-    const boundary=right?w-margin:margin;
-    const scale=Math.max(h/809,(margin+2)/461);
-    const overlap=42;
-    const srcWidth=Math.min(463,Math.ceil((margin+2)/scale))+overlap;
-    for(let i=1;i<map.length;i++){
-      const [y0,v0]=map[i-1], [y1,v1]=map[i];
-      const from=Math.round(y0*h/844), to=Math.round(y1*h/844);
-      const slope=right?7:-6;
-      const x=(right?1467:473)+slope*Math.max(0,(y0+y1-1290)/398);
-      if(to<=from)continue;
-      const dw=srcWidth*scale;
-      ctx.drawImage(panorama,right?x-overlap:x-srcWidth+overlap,v0,srcWidth,v1-v0,
-        right?boundary-overlap*scale:boundary+overlap*scale-dw,from,dw,to-from);
-    }
-  }
-}
-panorama.onload=paintMargins;
+sides.width=sides.height=1;
+panorama.onload=preparePanels;
 panorama.src="./see-through-sides.jpg";
 window.addEventListener("resize",resizeScene);
 if("ResizeObserver" in window)new ResizeObserver(resizeScene).observe(stage);
@@ -145,7 +181,7 @@ function makeRenderer(){
     precision highp float;
     uniform sampler2D uArt,uNet;
     uniform vec2 uSize,uImageSize;
-    uniform float uTime,uSides;
+    uniform float uTime;
     vec3 paint(vec2 p){
       p=clamp(p,0.,1.);
       vec3 court=texture2D(uArt,p).rgb;
@@ -166,14 +202,7 @@ function makeRenderer(){
       if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.){
         gl_FragColor=vec4(0.);return;
       }
-      vec3 c=paint(uv);
-      // Feather the photographic border into the painted continuation.
-      float foliage=1.-smoothstep(.080,.099,uv.y);
-      float court=smoothstep(.673,.69,uv.y)*(1.-smoothstep(.738,.76,uv.y));
-      float width=6.+30.*foliage+20.*court;
-      float inset=min(uv.x,1.-uv.x)*uImageSize.x;
-      float alpha=mix(1.,smoothstep(1.5,width,inset),uSides);
-      gl_FragColor=vec4(c*alpha,alpha);
+      gl_FragColor=vec4(paint(uv),1.);
     }
   `;
   function shader(type,source){
@@ -193,7 +222,7 @@ function makeRenderer(){
     const pos=gl.getAttribLocation(program,"aPosition");
     gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
     const uniforms={};
-    ["uSize","uImageSize","uTime","uNet","uSides"].forEach(k=>uniforms[k]=gl.getUniformLocation(program,k));
+    ["uSize","uImageSize","uTime","uNet"].forEach(k=>uniforms[k]=gl.getUniformLocation(program,k));
     const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -293,7 +322,6 @@ function render(now){
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}
     gl.uniform2f(u.uSize,w,h);gl.uniform2f(u.uImageSize,image.naturalWidth,image.naturalHeight);
     gl.uniform1f(u.uTime,elapsed);
-    gl.uniform1f(u.uSides,sideCtx && sides.width===w && w/h>1040/844 ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES,0,6);
   }
   requestAnimationFrame(render);
