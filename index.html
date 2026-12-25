@@ -36,7 +36,10 @@ body{font-family:Arial,sans-serif;color:white}
 }
 .intro p span{white-space:nowrap}
 .intro .focus{
-  font-weight:300;font-size:min(18px,4.25vw);line-height:24px;margin-top:6px;
+  font-weight:300;font-size:16px;line-height:24px;margin-top:6px;
+}
+@media (max-width:360px){
+  .intro .focus{margin-inline:-12px;letter-spacing:-.4px}
 }
 @media (max-width:760px),(max-height:620px){
   .headline{font-size:min(13vw,14vh);line-height:1.0202;letter-spacing:-.01em}
@@ -64,12 +67,12 @@ body{font-family:Arial,sans-serif;color:white}
 @media (max-height:490px) and (min-aspect-ratio:1040/844){
   .headline{font-size:min(10vw,12vh)}
   .intro p{line-height:1.2}
-  .intro .focus{font-size:min(16px,4.25vw);line-height:1.2;margin-top:3px}
+  .intro .focus{line-height:1.2;margin-top:3px}
 }
 @media (max-width:640px) and (min-aspect-ratio:1040/844){
   .headline{font-size:min(10vw,9vh)}
   .intro p{line-height:1.15;margin-top:2px}
-  .intro .focus{font-size:min(15px,4.25vw);line-height:1.2;margin-top:2px}
+  .intro .focus{line-height:1.2;margin-top:2px}
 }
 @keyframes reveal{from{opacity:0}to{opacity:1}}
 .stage canvas,.stage img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
