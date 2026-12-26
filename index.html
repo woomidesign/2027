@@ -26,7 +26,7 @@ body{font-family:Arial,sans-serif;color:white}
   font:400 18px/28px "Helvetica Neue","Inter",Arial,sans-serif;
   letter-spacing:-.035em;color:#111;
 }
-.identity{display:flex;align-items:center;width:max-content;gap:9px;color:inherit;text-decoration:none}
+.identity{display:flex;align-items:center;width:max-content;gap:4px;color:inherit;text-decoration:none}
 .identity:focus-visible{outline:2px solid #257453;outline-offset:6px}
 .paint-dot{
   width:10px;height:10px;flex:none;border-radius:50%;
@@ -155,7 +155,7 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
 </section>
 <section class="screen" id="portfolio" aria-labelledby="designer">
   <div class="portfolio-grid">
-    <h2 id="designer"><a class="identity" href="#painting" title="Back to the painting"><span class="paint-dot" aria-hidden="true"></span>Woomi Jeong</a></h2>
+    <h2 id="designer"><a class="identity" href="#painting" title="Back to the painting">Woomi Jeong<span class="paint-dot" aria-hidden="true"></span></a></h2>
   </div>
 </section>
 </main>
@@ -246,6 +246,8 @@ measureTransition();
 addEventListener("scroll",followScroll,{passive:true});
 addEventListener("resize",measureTransition);
 addEventListener("pageshow",measureTransition);
+// The circle now follows the name, so a font swap can move its center.
+document.fonts?.addEventListener("loadingdone",measureTransition);
 reduced.addEventListener("change",measureTransition);
 const courtImage=new Image(),netImage=new Image();
 courtImage.src="./court.webp";netImage.src="./net-layer.webp";
