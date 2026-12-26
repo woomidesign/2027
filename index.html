@@ -31,12 +31,11 @@ body{font-family:Arial,sans-serif;color:white}
 .identity{display:block;width:max-content;color:inherit;text-decoration:none}
 .identity:focus-visible,.contacts :focus-visible{outline:2px solid #257453;outline-offset:4px}
 .paint-dot{
-  position:relative;width:18px;height:18px;flex:none;border-radius:50%;
+  width:18px;height:18px;border-radius:50%;
   background:#448e5d url("./upper-green.jpg") -88px -36px / 517px auto no-repeat;
   filter:grayscale(1);
 }
-.paint-dot::before{content:"";position:absolute;inset:-7px}
-.paint-dot:is(:hover,:focus-visible,:active){filter:grayscale(0)}
+.contact-icon:is(:hover,:focus-visible,:active) .paint-dot{filter:grayscale(0)}
 .contacts{display:flex;align-items:center;gap:10px;margin-top:22px}
 .contact-icon{
   display:grid;place-items:center;width:40px;height:32px;
@@ -179,7 +178,9 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
       <h2 id="designer"><a class="identity" href="#painting" title="Back to the painting">Woomi Jeong</a></h2>
       <p>Designer of turning AI capabilities into real product with rapid prototyping.</p>
       <div class="contacts">
-        <a class="paint-dot" href="#painting" aria-label="Back to the painting" title="Back to the painting"></a>
+        <a class="contact-icon" href="#painting" aria-label="Back to the painting" title="Back to the painting">
+          <span class="paint-dot" aria-hidden="true"></span>
+        </a>
         <button class="contact-icon" id="copy-email" type="button" aria-label="Copy email address" title="Copy email address">
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <rect x="1" y="2.75" width="14" height="10.5" rx="1.25"/>
