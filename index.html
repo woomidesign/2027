@@ -39,11 +39,14 @@ body{font-family:Arial,sans-serif;color:white}
 .contacts{display:flex;gap:10px;margin-top:22px}
 .contact-icon{
   display:grid;place-items:center;width:40px;height:32px;
-  border-radius:16px;background:#efefef;color:#191919;text-decoration:none;
+  padding:0;border:0;border-radius:16px;background:#efefef;color:#191919;
+  text-decoration:none;cursor:pointer;
 }
-.contacts a:hover,.contacts a:focus-visible{background:#e0e0e0}
+.contact-icon:is(:hover,:focus-visible){background:#e0e0e0}
 .contact-icon svg{width:16px;height:16px}
 .contact-icon .linkedin{fill:currentColor;stroke:none}
+.copy-status{font-size:13px;color:#555;margin-top:8px}
+.email-address{width:100%;min-width:190px;font:inherit;font-size:14px;margin-top:4px}
 @media (prefers-reduced-motion:no-preference){
   .paint-dot{transition:filter 200ms ease-out}
   .contact-icon{transition:background-color 160ms ease-out}
@@ -135,9 +138,9 @@ body{font-family:Arial,sans-serif;color:white}
 .stage.fit img{object-fit:contain;transform:none!important}
 .stage.ready.fit img{visibility:hidden}
 .controls{position:absolute;z-index:2;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:flex;gap:8px}
-button{font:inherit;color:#fff;background:#18201980;border:1px solid #ffffff60;backdrop-filter:blur(12px);border-radius:24px;height:38px;min-width:38px;padding:0 13px;cursor:pointer;font-size:12px;display:grid;place-items:center}
-button:hover{background:#182019ad}
-button:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.controls button{font:inherit;color:#fff;background:#18201980;border:1px solid #ffffff60;backdrop-filter:blur(12px);border-radius:24px;height:38px;min-width:38px;padding:0 13px;cursor:pointer;font-size:12px;display:grid;place-items:center}
+.controls button:hover{background:#182019ad}
+.controls button:focus-visible{outline:2px solid #fff;outline-offset:4px}
 svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .hint{position:absolute;top:max(20px,env(safe-area-inset-top));left:20px;background:#18201980;border:1px solid #ffffff50;backdrop-filter:blur(12px);border-radius:20px;padding:9px 13px;font-size:12px;pointer-events:none;animation:hide 1s ease 6s forwards}
 @media (max-width:920px) and (max-height:760px) and (min-aspect-ratio:1040/844){
@@ -175,23 +178,43 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
       <h2 id="designer"><a class="identity" href="#painting" title="Back to the painting">Woomi Jeong<span class="paint-dot" aria-hidden="true"></span></a></h2>
       <p>Designer of turning AI capabilities into real product with rapid prototyping.</p>
       <div class="contacts">
-        <span class="contact-icon" role="img" aria-label="Email" title="Email">
+        <button class="contact-icon" id="copy-email" type="button" aria-label="Copy email address" title="Copy email address">
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <rect x="1" y="2.75" width="14" height="10.5" rx="1.25"/>
             <path d="M3.5 5.5 8 8.25l4.5-2.75"/>
           </svg>
-        </span>
+        </button>
         <a class="contact-icon" href="https://www.linkedin.com/in/woomijeongdesign/" target="_blank" rel="noopener noreferrer" aria-label="Woomi Jeong on LinkedIn" title="LinkedIn">
           <svg class="linkedin" viewBox="0 0 16 16" aria-hidden="true">
             <path fill-rule="evenodd" d="M1.25 0h13.5C15.44 0 16 .56 16 1.25v13.5c0 .69-.56 1.25-1.25 1.25H1.25C.56 16 0 15.44 0 14.75V1.25C0 .56.56 0 1.25 0ZM3.55 2a1.38 1.38 0 1 0 0 2.76 1.38 1.38 0 0 0 0-2.76ZM2.36 5.87v7.76h2.38V5.87ZM6.26 5.87v7.76h2.38V9.8c0-1.09.23-2.04 1.47-2.04 1.22 0 1.28 1.13 1.28 2.12v3.75h2.38V9.4c0-2.08-.45-3.72-2.89-3.72-1.17 0-1.96.63-2.3 1.27V5.87Z"/>
           </svg>
         </a>
       </div>
+      <div class="copy-status" role="status"></div>
+      <input class="email-address" type="text" aria-label="Email address" value="woomijdesign@gmail.com" readonly hidden>
     </header>
   </div>
 </section>
 </main>
 <script>
+const emailField=document.querySelector(".email-address");
+const copyStatus=document.querySelector(".copy-status");
+let copyTimer;
+document.querySelector("#copy-email").addEventListener("click",async()=>{
+  clearTimeout(copyTimer);
+  try{
+    await navigator.clipboard.writeText(emailField.value);
+    emailField.hidden=true;
+    copyStatus.textContent="Email copied";
+    copyTimer=setTimeout(()=>{copyStatus.textContent=""},2000);
+  }catch{
+    copyStatus.textContent="Copy the selected address";
+    emailField.hidden=false;
+    emailField.focus();
+    emailField.select();
+  }
+});
+
 const stage=document.querySelector(".stage"),canvas=stage.querySelector(".painting"),image=stage.querySelector("img");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 /* Scroll storyboard, reversible over one viewport
