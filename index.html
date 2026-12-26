@@ -28,15 +28,16 @@ body{font-family:Arial,sans-serif;color:white}
 .profile h2{margin:0;font-size:24px;font-weight:400;line-height:28px;letter-spacing:-.035em}
 /* At 67% opacity on white, this matches the reference gray (#686868). */
 .profile p{margin:6px 0 0;color:#1e1e1e;opacity:.67;text-wrap:balance}
-.identity{display:flex;align-items:center;width:max-content;gap:4px;color:inherit;text-decoration:none}
-.identity:focus-visible,.contact-icon:focus-visible{outline:2px solid #257453;outline-offset:4px}
+.identity{display:block;width:max-content;color:inherit;text-decoration:none}
+.identity:focus-visible,.contacts :focus-visible{outline:2px solid #257453;outline-offset:4px}
 .paint-dot{
-  position:relative;top:2px;width:18px;height:18px;flex:none;border-radius:50%;
+  position:relative;width:18px;height:18px;flex:none;border-radius:50%;
   background:#448e5d url("./upper-green.jpg") -88px -36px / 517px auto no-repeat;
   filter:grayscale(1);
 }
-.identity:is(:hover,:focus-visible,:active) .paint-dot{filter:grayscale(0)}
-.contacts{display:flex;gap:10px;margin-top:22px}
+.paint-dot::before{content:"";position:absolute;inset:-7px}
+.paint-dot:is(:hover,:focus-visible,:active){filter:grayscale(0)}
+.contacts{display:flex;align-items:center;gap:10px;margin-top:22px}
 .contact-icon{
   display:grid;place-items:center;width:40px;height:32px;
   padding:0;border:0;border-radius:16px;background:#efefef;color:#191919;
@@ -175,9 +176,10 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
 <section class="screen" id="portfolio" aria-labelledby="designer">
   <div class="portfolio-grid">
     <header class="profile">
-      <h2 id="designer"><a class="identity" href="#painting" title="Back to the painting">Woomi Jeong<span class="paint-dot" aria-hidden="true"></span></a></h2>
+      <h2 id="designer"><a class="identity" href="#painting" title="Back to the painting">Woomi Jeong</a></h2>
       <p>Designer of turning AI capabilities into real product with rapid prototyping.</p>
       <div class="contacts">
+        <a class="paint-dot" href="#painting" aria-label="Back to the painting" title="Back to the painting"></a>
         <button class="contact-icon" id="copy-email" type="button" aria-label="Copy email address" title="Copy email address">
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <rect x="1" y="2.75" width="14" height="10.5" rx="1.25"/>
@@ -222,7 +224,7 @@ const reduced=matchMedia("(prefers-reduced-motion: reduce)");
  *  22%   The introduction has faded out
  *  65%   The rounded opening becomes a circle
  *  94%   The name appears as the circle clears the lettering
- * 100%   The 18px detail rests in grayscale until hover or focus
+ * 100%   The 18px detail rests before the email button in grayscale
  */
 const TIMING={introEnd:.22,circle:.65,grayStart:.82,nameStart:.94,settleMs:94};
 const detail={x:.187,y:.64,width:517};
@@ -303,7 +305,7 @@ measureTransition();
 addEventListener("scroll",followScroll,{passive:true});
 addEventListener("resize",measureTransition);
 addEventListener("pageshow",measureTransition);
-// The circle now follows the name, so a font swap can move its center.
+// Font changes can reflow the description and move the contact row.
 document.fonts?.addEventListener("loadingdone",measureTransition);
 reduced.addEventListener("change",measureTransition);
 const courtImage=new Image(),netImage=new Image();
