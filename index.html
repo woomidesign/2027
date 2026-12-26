@@ -29,10 +29,24 @@ body{font-family:Arial,sans-serif;color:white}
 /* At 67% opacity on white, this matches the reference gray (#686868). */
 .profile p{margin:6px 0 0;color:#1e1e1e;opacity:.67;text-wrap:balance}
 .identity{display:flex;align-items:center;width:max-content;gap:4px;color:inherit;text-decoration:none}
-.identity:focus-visible{outline:2px solid #257453;outline-offset:6px}
+.identity:focus-visible,.contact-icon:focus-visible{outline:2px solid #257453;outline-offset:4px}
 .paint-dot{
-  width:10px;height:10px;flex:none;border-radius:50%;
-  background:#448e5d url("./upper-green.jpg") -49px -20px / 287px auto no-repeat;
+  position:relative;top:2px;width:18px;height:18px;flex:none;border-radius:50%;
+  background:#448e5d url("./upper-green.jpg") -88px -36px / 517px auto no-repeat;
+  filter:grayscale(1);
+}
+.identity:is(:hover,:focus-visible,:active) .paint-dot{filter:grayscale(0)}
+.contacts{display:flex;gap:10px;margin-top:22px}
+.contact-icon{
+  display:grid;place-items:center;width:40px;height:32px;
+  border-radius:16px;background:#efefef;color:#191919;text-decoration:none;
+}
+.contacts a:hover,.contacts a:focus-visible{background:#e0e0e0}
+.contact-icon svg{width:16px;height:16px}
+.contact-icon .linkedin{fill:currentColor;stroke:none}
+@media (prefers-reduced-motion:no-preference){
+  .paint-dot{transition:filter 200ms ease-out}
+  .contact-icon{transition:background-color 160ms ease-out}
 }
 @media (max-width:980px){.profile{grid-column:1 / span 2}}
 @media (max-width:520px){.profile{grid-column:1 / span 4}}
@@ -160,6 +174,19 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
     <header class="profile">
       <h2 id="designer"><a class="identity" href="#painting" title="Back to the painting">Woomi Jeong<span class="paint-dot" aria-hidden="true"></span></a></h2>
       <p>Designer of turning AI capabilities into real product with rapid prototyping.</p>
+      <div class="contacts">
+        <span class="contact-icon" role="img" aria-label="Email" title="Email">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="1" y="2.75" width="14" height="10.5" rx="1.25"/>
+            <path d="M3.5 5.5 8 8.25l4.5-2.75"/>
+          </svg>
+        </span>
+        <a class="contact-icon" href="https://www.linkedin.com/in/woomijeongdesign/" target="_blank" rel="noopener noreferrer" aria-label="Woomi Jeong on LinkedIn" title="LinkedIn">
+          <svg class="linkedin" viewBox="0 0 16 16" aria-hidden="true">
+            <path fill-rule="evenodd" d="M1.25 0h13.5C15.44 0 16 .56 16 1.25v13.5c0 .69-.56 1.25-1.25 1.25H1.25C.56 16 0 15.44 0 14.75V1.25C0 .56.56 0 1.25 0ZM3.55 2a1.38 1.38 0 1 0 0 2.76 1.38 1.38 0 0 0 0-2.76ZM2.36 5.87v7.76h2.38V5.87ZM6.26 5.87v7.76h2.38V9.8c0-1.09.23-2.04 1.47-2.04 1.22 0 1.28 1.13 1.28 2.12v3.75h2.38V9.4c0-2.08-.45-3.72-2.89-3.72-1.17 0-1.96.63-2.3 1.27V5.87Z"/>
+          </svg>
+        </a>
+      </div>
     </header>
   </div>
 </section>
@@ -172,10 +199,10 @@ const reduced=matchMedia("(prefers-reduced-motion: reduce)");
  *  22%   The introduction has faded out
  *  65%   The rounded opening becomes a circle
  *  94%   The name appears as the circle clears the lettering
- * 100%   The green detail rests at 10px in the first column
+ * 100%   The 18px detail rests in grayscale until hover or focus
  */
-const TIMING={introEnd:.22,circle:.65,nameStart:.94,settleMs:94};
-const detail={x:.187,y:.64,width:287};
+const TIMING={introEnd:.22,circle:.65,grayStart:.82,nameStart:.94,settleMs:94};
+const detail={x:.187,y:.64,width:517};
 const cover=document.querySelector("#painting"),aperture=cover.querySelector(".aperture");
 const surface=cover.querySelector(".surface"),intro=cover.querySelector(".intro");
 const controls=cover.querySelector(".controls"),hint=cover.querySelector(".hint");
@@ -223,9 +250,11 @@ function present(p){
   controls.style.opacity=intro.style.opacity=1-smooth(p/TIMING.introEnd);
   hint.style.display=p>0?"none":"";
   if(atRest){
-    aperture.style.clipPath=surface.style.transform="";
+    aperture.style.clipPath=surface.style.transform=surface.style.filter="";
     return;
   }
+  const gray=smooth((p-TIMING.grayStart)/(1-TIMING.grayStart));
+  surface.style.filter=gray?"grayscale("+gray+")":"";
   const trim=(w-h)*.5*(1-t)*round;
   const dx=Math.max(0,trim),dy=Math.max(0,-trim);
   const edges=[(y-r)*t+dy,(w-x-r)*t+dx,(h-y-r)*t+dy,(x-r)*t+dx];
