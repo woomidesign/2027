@@ -26,8 +26,12 @@ body{font-family:Arial,sans-serif;color:white}
   font:400 16px/1.3 "Helvetica Neue","Inter",Arial,sans-serif;
   align-content:start;padding:max(40px,env(safe-area-inset-top)) max(var(--gutter),env(safe-area-inset-right))
     40px var(--left-inset);
-  background:linear-gradient(to right,#fff var(--panel-edge),#000 var(--panel-edge));
+  background:#fff;
 }
+.project-preview{
+  position:absolute;inset:0 0 0 var(--panel-edge);background:#000;
+}
+.transition .project-preview{position:fixed}
 .profile{grid-column:1;max-width:var(--project-width)}
 .profile h2{margin:0;font-size:24px;font-weight:400;line-height:28px;letter-spacing:-.035em}
 /* At 67% opacity on white, this matches the reference gray (#686868). */
@@ -84,7 +88,8 @@ body{font-family:Arial,sans-serif;color:white}
 }
 @media (max-width:980px){.profile{grid-column:1 / span 2}}
 @media (max-width:520px){
-  .portfolio-grid{--project-width:100%;background:#fff}
+  .portfolio-grid{--project-width:100%}
+  .project-preview{display:none}
   .profile{grid-column:1 / span 4}
 }
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
@@ -236,7 +241,7 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
         <tr>
           <td>
             <div class="project-heading">
-              <h3><button type="button" aria-pressed="false">AI Agents for Enterprise</button></h3>
+              <h3><button type="button" aria-pressed="false" aria-controls="preview-agents">AI Agents for Enterprise</button></h3>
               <time datetime="2026">2026</time>
             </div>
             <p>An orchestrator for the entire product.</p>
@@ -245,7 +250,7 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
         <tr>
           <td>
             <div class="project-heading">
-              <h3><button type="button" aria-pressed="false">Agent Reports</button></h3>
+              <h3><button type="button" aria-pressed="false" aria-controls="preview-reports">Agent Reports</button></h3>
               <time datetime="2026">2026</time>
             </div>
             <p>A living analytics document the LLM creates.</p>
@@ -254,7 +259,7 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
         <tr>
           <td>
             <div class="project-heading">
-              <h3><button type="button" aria-pressed="false">AI Sales Order Entry</button></h3>
+              <h3><button type="button" aria-pressed="false" aria-controls="preview-orders">AI Sales Order Entry</button></h3>
               <time datetime="2025">2025</time>
             </div>
             <p>An easier path from manual to AI workflows.</p>
@@ -263,7 +268,7 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
         <tr>
           <td>
             <div class="project-heading">
-              <h3><button type="button" aria-pressed="false">AI Shopping Assistant</button></h3>
+              <h3><button type="button" aria-pressed="false" aria-controls="preview-shopping">AI Shopping Assistant</button></h3>
               <time datetime="2024">2024</time>
             </div>
             <p>A personalized product search</p>
@@ -271,18 +276,44 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
         </tr>
       </tbody>
     </table>
+    <div class="project-preview" id="preview-agents" hidden></div>
+    <div class="project-preview" id="preview-reports" hidden></div>
+    <div class="project-preview" id="preview-orders" hidden></div>
+    <div class="project-preview" id="preview-shopping" hidden></div>
   </div>
 </section>
 </main>
 <script>
 const projectButtons=document.querySelectorAll(".projects button");
-for(const button of projectButtons){
-  button.addEventListener("click",()=>{
-    for(const project of projectButtons){
-      project.setAttribute("aria-pressed",String(project===button));
-    }
-  });
+const previews=document.querySelectorAll(".project-preview");
+let pinnedProject=null;
+
+function showProject(button){
+  const id=button?.getAttribute("aria-controls");
+  for(const panel of previews)panel.hidden=panel.id!==id;
 }
+function selectProject(button){
+  pinnedProject=button;
+  for(const project of projectButtons){
+    project.setAttribute("aria-pressed",String(project===button));
+  }
+  showProject(button);
+}
+for(const button of projectButtons){
+  const row=button.closest("tr");
+  row.addEventListener("pointerenter",event=>{
+    if(event.pointerType!=="touch")showProject(button);
+  });
+  row.addEventListener("pointerleave",()=>showProject(pinnedProject));
+  button.addEventListener("focus",()=>{
+    if(button.matches(":focus-visible"))showProject(button);
+  });
+  button.addEventListener("blur",()=>showProject(pinnedProject));
+  button.addEventListener("click",()=>selectProject(button));
+}
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&pinnedProject)selectProject(null);
+});
 
 const emailField=document.querySelector(".email-address");
 const copyStatus=document.querySelector(".copy-status");
