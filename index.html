@@ -42,6 +42,10 @@ body{font-family:Arial,sans-serif;color:white}
   font:600 64px/1.1 "Inter","Helvetica Neue",Arial,sans-serif;
   font-size:min(64px,14cqi);letter-spacing:-.035em;
 }
+.preview-description{
+  width:min(92%,480px);margin:16px auto 0;text-align:center;text-wrap:balance;
+  font-size:14px;line-height:1.5;color:#686868;
+}
 .profile{grid-column:1;max-width:var(--project-width)}
 .profile h2{margin:0;font-size:26px;font-weight:400;line-height:28px;letter-spacing:-.035em}
 /* At 67% opacity on white, this matches the reference gray (#686868). */
@@ -294,6 +298,7 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
       <header class="preview-bar">WisdomAI</header>
       <div class="preview-content" id="preview-agents" hidden>
         <h2 class="preview-title">AI orchestrator</h2>
+        <p class="preview-description">Owl proactively works toward users' business goals across the entire product, and hands back finished reports and apps.</p>
       </div>
       <div class="preview-content" id="preview-reports" hidden></div>
       <div class="preview-content" id="preview-orders" hidden></div>
