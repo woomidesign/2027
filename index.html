@@ -56,9 +56,9 @@ body{font-family:Arial,sans-serif;color:white}
 /* Extend the title button's hit area across its entire row. */
 .projects button::after{content:"";position:absolute;inset:0;z-index:1;border-radius:12px}
 .projects button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-.projects td:has(button[aria-pressed="true"]) :is(h3,time,p){color:#EB0648;opacity:1}
+.projects td:has(button[aria-pressed="true"]) :is(h3,time,p){color:#0096FF;opacity:1}
 @media (hover:hover){
-  .projects td:hover{background-color:rgb(235 6 72 / 8%)}
+  .projects td:hover{background-color:rgb(0 150 255 / 8%)}
   .projects tr:is(:hover,:has(+ tr:hover)) td::before{visibility:hidden}
 }
 @media (max-width:405px){.projects p{letter-spacing:-.02em}}
@@ -77,7 +77,7 @@ body{font-family:Arial,sans-serif;color:white}
   text-decoration:none;cursor:pointer;
 }
 .contact-icon:focus-visible{background:#e0e0e0}
-.contact-icon:hover{background:rgb(235 6 72 / 8%)}
+.contact-icon:hover{background:rgb(0 150 255 / 8%)}
 .contact-icon svg{width:16px;height:16px}
 .contact-icon .linkedin{fill:currentColor;stroke:none}
 .copy-status{font-size:13px;color:#555;margin-top:8px;min-height:1.3em}
