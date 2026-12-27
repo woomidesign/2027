@@ -17,8 +17,8 @@ body{font-family:Arial,sans-serif;color:white}
 .surface{transform-origin:0 0}
 .transition .aperture,.transition .portfolio-grid{position:fixed}
 .portfolio-grid{
-  --project-width:21.5em;
   --gutter:32px;
+  --project-width:calc(390px - 2 * var(--gutter));
   --left-inset:max(var(--gutter),env(safe-area-inset-left));
   --panel-edge:calc(var(--left-inset) + var(--project-width) + var(--gutter));
   display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;
