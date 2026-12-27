@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#174536">
 <title>See through — Portfolio 2027</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&amp;family=Inter:wght@300;400;500&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&amp;family=Inter:wght@300;400;500;600&amp;display=swap">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;background:#fff}
@@ -35,6 +35,12 @@ body{font-family:Arial,sans-serif;color:white}
 .preview-bar{
   display:grid;place-items:center;height:52px;border-bottom:1px solid #ece7e3;
   font-size:16px;font-weight:500;
+}
+.preview-content{container-type:inline-size}
+.preview-title{
+  margin:56px 0 0;padding-inline:4%;text-align:center;
+  font:600 72px/1.1 "Inter","Helvetica Neue",Arial,sans-serif;
+  font-size:min(72px,14cqi);letter-spacing:-.035em;
 }
 .profile{grid-column:1;max-width:var(--project-width)}
 .profile h2{margin:0;font-size:26px;font-weight:400;line-height:28px;letter-spacing:-.035em}
@@ -286,7 +292,9 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
     </table>
     <div class="project-preview" hidden>
       <header class="preview-bar">WisdomAI</header>
-      <div class="preview-content" id="preview-agents" hidden></div>
+      <div class="preview-content" id="preview-agents" hidden>
+        <h2 class="preview-title">Owl, AI orchestrator</h2>
+      </div>
       <div class="preview-content" id="preview-reports" hidden></div>
       <div class="preview-content" id="preview-orders" hidden></div>
       <div class="preview-content" id="preview-shopping" hidden></div>
