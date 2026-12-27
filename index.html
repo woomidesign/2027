@@ -284,6 +284,7 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
 </section>
 </main>
 <script>
+const grid=document.querySelector(".portfolio-grid");
 const projectButtons=document.querySelectorAll(".projects button");
 const previews=document.querySelectorAll(".project-preview");
 let pinnedProject=null;
@@ -311,6 +312,11 @@ for(const button of projectButtons){
   button.addEventListener("blur",()=>showProject(pinnedProject));
   button.addEventListener("click",()=>selectProject(button));
 }
+grid.addEventListener("click",event=>{
+  if(pinnedProject&&!event.target.closest(".projects, a, button, input, p")){
+    selectProject(null);
+  }
+});
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape"&&pinnedProject)selectProject(null);
 });
@@ -347,7 +353,7 @@ const detail={x:.187,y:.64,width:517};
 const cover=document.querySelector("#painting"),aperture=cover.querySelector(".aperture");
 const surface=cover.querySelector(".surface"),intro=cover.querySelector(".intro");
 const controls=cover.querySelector(".controls"),hint=cover.querySelector(".hint");
-const grid=document.querySelector(".portfolio-grid"),dot=grid.querySelector(".paint-dot");
+const dot=grid.querySelector(".paint-dot");
 let geometry,progress=0,transitionFrame=0,previousTick=0;
 const clampUnit=v=>Math.max(0,Math.min(1,v));
 function smooth(t){t=clampUnit(t);return t*t*(3-2*t)}
