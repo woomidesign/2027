@@ -32,6 +32,10 @@ body{font-family:Arial,sans-serif;color:white}
   position:absolute;inset:0 0 0 var(--panel-edge);background:#fff;border-left:1px solid #ece7e3;
 }
 .transition .project-preview{position:fixed}
+.preview-bar{
+  display:grid;place-items:center;height:52px;border-bottom:1px solid #ece7e3;
+  font-size:16px;font-weight:500;
+}
 .profile{grid-column:1;max-width:var(--project-width)}
 .profile h2{margin:0;font-size:26px;font-weight:400;line-height:28px;letter-spacing:-.035em}
 /* At 67% opacity on white, this matches the reference gray (#686868). */
@@ -280,21 +284,26 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
         </tr>
       </tbody>
     </table>
-    <div class="project-preview" id="preview-agents" hidden></div>
-    <div class="project-preview" id="preview-reports" hidden></div>
-    <div class="project-preview" id="preview-orders" hidden></div>
-    <div class="project-preview" id="preview-shopping" hidden></div>
+    <div class="project-preview" hidden>
+      <header class="preview-bar">WisdomAI</header>
+      <div class="preview-content" id="preview-agents" hidden></div>
+      <div class="preview-content" id="preview-reports" hidden></div>
+      <div class="preview-content" id="preview-orders" hidden></div>
+      <div class="preview-content" id="preview-shopping" hidden></div>
+    </div>
   </div>
 </section>
 </main>
 <script>
 const grid=document.querySelector(".portfolio-grid");
 const projectButtons=document.querySelectorAll(".projects button");
-const previews=document.querySelectorAll(".project-preview");
+const previewArea=document.querySelector(".project-preview");
+const previews=previewArea.querySelectorAll(".preview-content");
 let pinnedProject=null;
 
 function showProject(button){
   const id=button?.getAttribute("aria-controls");
+  previewArea.hidden=!id;
   for(const panel of previews)panel.hidden=panel.id!==id;
 }
 function selectProject(button){
