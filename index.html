@@ -60,8 +60,11 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 }
 .preview-title{
   margin:56px 0 0;
-  font-weight:600;line-height:1.1;
-  font-size:min(40px,14cqi);letter-spacing:-.035em;
+  font-weight:500;line-height:1.1;
+  font-size:min(40px,14cqi);
+  /* Approximate Medium between the supplied Regular and Semibold faces. */
+  -webkit-text-stroke:.025em;
+  letter-spacing:-.015em;
 }
 .preview-description{
   /* If the video is height-limited, use the space up to the panel's right gutter. */
@@ -71,7 +74,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 }
 .preview-desktop{
   display:flow-root;
-  margin:24px 0 32px;
+  margin:40px 0 32px;
   border-radius:24px;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.76' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath d='M0 0h160v160H0z' filter='url(%23n)' opacity='.085'/%3E%3C/svg%3E"),
