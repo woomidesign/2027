@@ -66,7 +66,9 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   font-size:min(40px,14cqi);letter-spacing:-.035em;
 }
 .preview-description{
-  max-width:480px;margin:var(--preview-gap) 0 0;text-wrap:balance;
+  /* If the video is height-limited, use the space up to the panel's right gutter. */
+  width:max-content;max-width:calc(50% + 46cqi);
+  margin:var(--preview-gap) 0 0;text-wrap:balance;
   font-size:14px;line-height:1.5;color:#686868;
 }
 .preview-desktop{
