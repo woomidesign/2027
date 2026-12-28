@@ -337,39 +337,25 @@ const grid=document.querySelector(".portfolio-grid");
 const projectButtons=document.querySelectorAll(".projects button");
 const previewArea=document.querySelector(".project-preview");
 const previews=previewArea.querySelectorAll(".preview-content");
-let pinnedProject=null;
 
-function showProject(button){
-  const id=button?.getAttribute("aria-controls");
-  previewArea.hidden=!id;
-  for(const panel of previews)panel.hidden=panel.id!==id;
-}
 function selectProject(button){
-  pinnedProject=button;
+  const id=button?.getAttribute("aria-controls");
   for(const project of projectButtons){
     project.setAttribute("aria-pressed",String(project===button));
   }
-  showProject(button);
+  previewArea.hidden=!id;
+  for(const panel of previews)panel.hidden=panel.id!==id;
 }
 for(const button of projectButtons){
-  const row=button.closest("tr");
-  row.addEventListener("pointerenter",event=>{
-    if(event.pointerType!=="touch")showProject(button);
-  });
-  row.addEventListener("pointerleave",()=>showProject(pinnedProject));
-  button.addEventListener("focus",()=>{
-    if(button.matches(":focus-visible"))showProject(button);
-  });
-  button.addEventListener("blur",()=>showProject(pinnedProject));
   button.addEventListener("click",()=>selectProject(button));
 }
 grid.addEventListener("click",event=>{
-  if(pinnedProject&&!event.target.closest(".projects, a, button, input, p, video")){
+  if(!previewArea.hidden&&!event.target.closest(".projects, a, button, input, p, video")){
     selectProject(null);
   }
 });
 document.addEventListener("keydown",event=>{
-  if(event.key==="Escape"&&pinnedProject)selectProject(null);
+  if(event.key==="Escape"&&!previewArea.hidden)selectProject(null);
 });
 
 const emailField=document.querySelector(".email-address");
