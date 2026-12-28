@@ -66,23 +66,23 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   --demo-gap:40px;
   display:flow-root;
   width:min(92%,1152px);
-  /* The 6% inset on every side gives the artwork a 1.596:1 aspect ratio. */
-  max-width:calc(max(280px,100dvh - 244px - var(--preview-gap) - var(--demo-gap)) * 1.596);
+  /* The 3% inset on every side gives the artwork a 1.664:1 aspect ratio. */
+  max-width:calc(max(280px,100dvh - 244px - var(--preview-gap) - var(--demo-gap)) * 1.664);
   margin:var(--demo-gap) auto 32px;
-  border-radius:min(16px,2cqw);
+  border-radius:min(30px,5cqw);
   background:
-    radial-gradient(ellipse 98% 109% at 108% 168%, #c4eaff 62%, #e7f6ff 81%, #a1c8f4 81.4%, transparent 94%),
-    radial-gradient(ellipse 99% 105% at -12% 163%, #a3bff1 64%, #cce8ff 82%, #edfaff 92%, #b4d5fa 92.4%, transparent 109%),
-    radial-gradient(ellipse 84% 144% at 130% 93%, #adb7ed 61%, #d5dcff 81%, #edf3ff 85%, #acccf8 85.4%, transparent 97%),
-    radial-gradient(ellipse 80% 77% at -7% -48%, #f4fbff 46%, #cfebff 85%, #abd5fa 100%, transparent 100.6%),
-    linear-gradient(135deg,#bcdfff,#ebf7ff 38%,#bfd1fd 77%,#dae4ff);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.76' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath d='M0 0h160v160H0z' filter='url(%23n)' opacity='.085'/%3E%3C/svg%3E"),
+    linear-gradient(49deg,transparent 19%,rgb(255 255 255 / 38%) 23.5%,transparent 25%,
+      transparent 28%,rgb(255 255 255 / 17%) 31%,transparent 35%) top / 100% 50% no-repeat,
+    radial-gradient(ellipse 26% 140% at -5% 44%,#e5e5e5,transparent 86%),
+    linear-gradient(160deg,#b4b4b4,#bfbfbf 56%,#dedede);
 }
 .preview-demo{
   --demo-scale:1;
-  display:block;width:88%;height:auto;margin:6% auto;
-  border-radius:0;background:#fff;
+  display:block;width:94%;height:auto;margin:3% auto;
+  border-radius:min(24px,4cqw);background:#fff;
   border:1px solid #f5f5f7;
-  box-shadow:0 2px 5px rgb(19 41 73 / 7%),0 7px 18px rgb(19 41 73 / 14%);
+  box-shadow:0 2px 5px rgb(0 0 0 / 5%),0 8px 20px rgb(0 0 0 / 12%);
   /* Crop the recording around the conversation without resizing the player. */
   aspect-ratio:3548 / 2042;
   object-fit:contain;
