@@ -389,7 +389,7 @@ for(const button of projectButtons){
   button.addEventListener("click",()=>selectProject(button));
 }
 grid.addEventListener("click",event=>{
-  if(!previewArea.hidden&&!event.target.closest(".projects, a, button, input, p, video")){
+  if(!previewArea.hidden&&!event.target.closest(".project-preview, .projects, a, button, input, p")){
     selectProject(null);
   }
 });
