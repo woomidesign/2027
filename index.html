@@ -53,9 +53,10 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   font-size:16px;font-weight:400;
 }
 #preview-agents{
-  width:min(92%,1152px);
-  /* Keep the video size independent of the text spacing on short screens. */
-  max-width:calc(max(280px,100dvh - 300px) * 1.664);
+  --side-gap:min(3cqi,32px);
+  width:calc(100% - 2 * var(--side-gap));
+  /* Fit the full backdrop below 221px of content with 32px left at the bottom. */
+  max-width:calc(max(280px,100dvh - 253px) * 1.66388);
   margin-inline:auto;text-align:left;
 }
 .preview-title{
@@ -68,7 +69,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 }
 .preview-description{
   /* If the video is height-limited, use the space up to the panel's right gutter. */
-  width:max-content;max-width:calc(50% + 46cqi);
+  width:max-content;max-width:calc(50% + 50cqi - var(--side-gap));
   margin:8px 0 0;text-wrap:balance;
   font-size:14px;line-height:1.5;color:#686868;
 }
