@@ -18,6 +18,7 @@ body{font-family:Arial,sans-serif;color:white}
 .transition .aperture,.transition .portfolio-grid{position:fixed}
 .portfolio-grid{
   --gutter:32px;
+  --project-radius:12px;
   --project-width:calc(390px - 2 * var(--gutter));
   --left-inset:max(var(--gutter),env(safe-area-inset-left));
   --panel-edge:calc(var(--left-inset) + var(--project-width) + var(--gutter));
@@ -29,6 +30,8 @@ body{font-family:Arial,sans-serif;color:white}
   background:#fff;
 }
 .project-preview{
+  --preview-gap:16px;
+  overflow-y:auto;
   position:absolute;inset:0 0 0 var(--panel-edge);background:#fff;border-left:1px solid #ece7e3;
 }
 .transition .project-preview{position:fixed}
@@ -43,8 +46,14 @@ body{font-family:Arial,sans-serif;color:white}
   font-size:min(64px,14cqi);letter-spacing:-.035em;
 }
 .preview-description{
-  width:min(92%,480px);margin:16px auto 0;text-align:center;text-wrap:balance;
+  width:min(92%,480px);margin:var(--preview-gap) auto 0;text-align:center;text-wrap:balance;
   font-size:14px;line-height:1.5;color:#686868;
+}
+.preview-demo{
+  display:block;margin:var(--preview-gap) auto 32px;border-radius:var(--project-radius);
+  width:auto;height:auto;max-width:92%;
+  /* Leave room for the nav, heading, two lines of text, gaps and bottom margin. */
+  max-height:max(280px,calc(100dvh - 284px));
 }
 .profile{grid-column:1;max-width:var(--project-width)}
 .profile h2{margin:0;font-size:26px;font-weight:400;line-height:28px;letter-spacing:-.035em}
@@ -56,7 +65,7 @@ body{font-family:Arial,sans-serif;color:white}
   grid-column:1 / -1;table-layout:fixed;border-spacing:0;font:inherit;color:inherit;
   width:calc(min(var(--project-width),100%) + 32px);margin:-17px 0 0 -16px;
 }
-.projects td{position:relative;padding:17px 16px 18px;border-radius:12px}
+.projects td{position:relative;padding:17px 16px 18px;border-radius:var(--project-radius)}
 .projects td::before{content:"";position:absolute;inset:auto 16px 0;height:1px;background:#ece7e3;visibility:hidden}
 .projects:has(button[aria-pressed="true"]) td::before{visibility:visible}
 .project-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -69,7 +78,7 @@ body{font-family:Arial,sans-serif;color:white}
   font:inherit;letter-spacing:inherit;text-align:inherit;
 }
 /* Extend the title button's hit area across its entire row. */
-.projects button::after{content:"";position:absolute;inset:0;z-index:1;border-radius:12px}
+.projects button::after{content:"";position:absolute;inset:0;z-index:1;border-radius:var(--project-radius)}
 .projects button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media (hover:hover){
   .projects td:hover{background-color:#F5F5F5}
@@ -299,6 +308,8 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
       <div class="preview-content" id="preview-agents" hidden>
         <h2 class="preview-title">AI orchestrator</h2>
         <p class="preview-description">Owl proactively works toward users' business goals across the entire product, and hands back finished reports and apps.</p>
+        <img class="preview-demo" src="./message-experience.gif" width="1152" height="664" loading="lazy"
+             alt="Owl analyzes revenue changes in chat and builds a shareable app from the report.">
       </div>
       <div class="preview-content" id="preview-reports" hidden></div>
       <div class="preview-content" id="preview-orders" hidden></div>
