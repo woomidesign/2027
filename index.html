@@ -77,12 +77,29 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 .preview-desktop{
   display:flex;align-items:center;justify-content:center;
   aspect-ratio:var(--backdrop-ratio);padding:3%;
-  margin:40px 0 32px;
-  border-radius:24px;
+  margin:40px 0 32px;border-radius:24px;
+  --reflection:linear-gradient(49deg,transparent 19%,rgb(255 255 255 / 38%) 23.5%,transparent 25%,
+    transparent 28%,rgb(255 255 255 / 17%) 31%,transparent 35%) top / 100% 50% no-repeat;
+}
+.preview-screens{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  column-gap:min(32px,2.6%);margin-bottom:32px;
+  container-type:inline-size;
+}
+.preview-screen{
+  /* Use the full row width so the inset matches the video on all four sides. */
+  padding:3cqi;border-radius:min(24px,4cqi);overflow:clip;
+  --reflection:linear-gradient(49deg,transparent 60%,rgb(255 255 255 / 32%) 64%,transparent 65%,
+    transparent 67%,rgb(255 255 255 / 13%) 70%,transparent 74%);
+}
+.preview-screen img{
+  display:block;width:100%;height:auto;
+  filter:drop-shadow(0 8px 20px rgb(0 0 0 / 12%));
+}
+.preview-desktop,.preview-screen{
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.76' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath d='M0 0h160v160H0z' filter='url(%23n)' opacity='.085'/%3E%3C/svg%3E"),
-    linear-gradient(49deg,transparent 19%,rgb(255 255 255 / 38%) 23.5%,transparent 25%,
-      transparent 28%,rgb(255 255 255 / 17%) 31%,transparent 35%) top / 100% 50% no-repeat,
+    var(--reflection),
     radial-gradient(ellipse 26% 140% at -5% 44%,#e5e5e5,transparent 86%),
     linear-gradient(160deg,#b4b4b4,#bfbfbf 56%,#dedede);
 }
@@ -362,6 +379,14 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
           <video class="preview-demo" src="./message.mp4?v=6be76cd" width="3548" height="2042"
                  muted loop playsinline controls preload="none"
                  aria-label="Owl analyzes revenue changes in chat and builds a shareable app from the report."></video>
+        </div>
+        <div class="preview-screens">
+          <div class="preview-screen">
+            <img src="./whatsapp-1.webp" width="860" height="1864" loading="lazy"
+                 alt="Owl shares a sales forecast and creates a Forecast Tracker in a WhatsApp conversation.">
+          </div>
+          <div class="preview-screen" aria-hidden="true"></div>
+          <div class="preview-screen" aria-hidden="true"></div>
         </div>
       </div>
       <div class="preview-content" id="preview-reports" hidden></div>
