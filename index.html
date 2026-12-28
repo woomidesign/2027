@@ -54,9 +54,10 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 }
 #preview-agents{
   --side-gap:min(3cqi,32px);
+  --backdrop-ratio:1.66388;
   width:calc(100% - 2 * var(--side-gap));
   /* Fit the full backdrop below 221px of content with 32px left at the bottom. */
-  max-width:calc(max(280px,100dvh - 253px) * 1.66388);
+  max-width:calc(max(280px,100dvh - 253px) * var(--backdrop-ratio));
   margin-inline:auto;text-align:left;
 }
 .preview-title{
@@ -74,7 +75,8 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   font-size:14px;line-height:1.5;color:#686868;
 }
 .preview-desktop{
-  display:flow-root;
+  display:flex;align-items:center;justify-content:center;
+  aspect-ratio:var(--backdrop-ratio);padding:3%;
   margin:40px 0 32px;
   border-radius:24px;
   background:
@@ -86,7 +88,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 }
 .preview-demo{
   --demo-scale:1;
-  display:block;width:94%;height:auto;margin:3% auto;
+  display:block;width:90%;height:auto;
   border-radius:16px;background:#fff;
   border:1px solid #f5f5f7;
   box-shadow:0 2px 5px rgb(0 0 0 / 5%),0 8px 20px rgb(0 0 0 / 12%);
