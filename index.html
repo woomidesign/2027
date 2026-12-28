@@ -57,18 +57,10 @@ body{font-family:Arial,sans-serif;color:white}
   aspect-ratio:3548 / 2042;
 }
 .preview-demo{
-  --focus:0;
-  --side-crop:calc(26.2% * var(--focus));
-  display:block;width:100%;height:100%;background:#fff;
-  /* The full-height chat spans x=1190..2878 in the 3548px recording. */
-  padding-inline:var(--side-crop);
-  clip-path:inset(0 var(--side-crop) round min(24px,4cqw));
-  object-fit:cover;
-  object-position:64% center;
+  display:block;width:100%;height:100%;background:#fff;border-radius:min(24px,4cqw);
+  object-fit:contain;
 }
-.preview-demo:fullscreen{
-  padding:0;clip-path:none;object-fit:contain;object-position:center;
-}
+.preview-demo:fullscreen{border-radius:0}
 .profile{grid-column:1;max-width:var(--project-width)}
 .profile h2{margin:0;font-size:26px;font-weight:400;line-height:28px;letter-spacing:-.035em}
 /* At 67% opacity on white, this matches the reference gray (#686868). */
@@ -323,9 +315,12 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
         <h2 class="preview-title">AI orchestrator</h2>
         <p class="preview-description">Owl proactively works toward users' business goals across the entire product, and hands back finished reports and apps.</p>
         <div class="demo-frame">
-          <video class="preview-demo" src="./message.mp4?v=6be76cd" width="3548" height="2042"
+          <video class="preview-demo" width="3548" height="2042"
                  muted loop playsinline controls preload="none"
-                 aria-label="Owl analyzes revenue changes in chat and builds a shareable app from the report."></video>
+                 aria-label="Owl analyzes revenue changes in chat and builds a shareable app from the report.">
+            <source media="(prefers-reduced-motion: reduce)" src="./message.mp4?v=6be76cd" type="video/mp4">
+            <source src="./message-chat.mp4" type="video/mp4">
+          </video>
         </div>
       </div>
       <div class="preview-content" id="preview-reports" hidden></div>
@@ -396,22 +391,8 @@ document.querySelector("#copy-email").addEventListener("click",async()=>{
 const stage=document.querySelector(".stage"),canvas=stage.querySelector(".painting"),image=stage.querySelector("img");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const demoVideo=document.querySelector(".preview-demo");
-const demoZoom={start:5,duration:1.5};
-let zoomFrame=0;
-
-// Use playback time so pauses, seeking and looping keep the zoom in sync.
-function syncDemoZoom(){
-  cancelAnimationFrame(zoomFrame);
-  const progress=reduced.matches?0:smooth((demoVideo.currentTime-demoZoom.start)/demoZoom.duration);
-  demoVideo.style.setProperty("--focus",progress);
-  if(!reduced.matches && !demoVideo.paused && progress<1){
-    zoomFrame=requestAnimationFrame(syncDemoZoom);
-  }
-}
-for(const event of ["playing","pause","seeking","seeked"]){
-  demoVideo.addEventListener(event,syncDemoZoom);
-}
-reduced.addEventListener("change",syncDemoZoom);
+// The zoom and the pinned chat controls are part of the recording.
+reduced.addEventListener("change",()=>demoVideo.load());
 const demoObserver=new IntersectionObserver(([entry])=>{
   const video=entry.target;
   if(!entry.isIntersecting)video.pause();
