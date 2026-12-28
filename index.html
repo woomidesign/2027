@@ -49,22 +49,25 @@ body{font-family:Arial,sans-serif;color:white}
   width:min(92%,480px);margin:var(--preview-gap) auto 0;text-align:center;text-wrap:balance;
   font-size:14px;line-height:1.5;color:#686868;
 }
-.preview-demo{
+.demo-frame{
   --demo-gap:40px;
-  --demo-scale:1;
-  display:block;margin:var(--demo-gap) auto 32px;border-radius:min(24px,4cqw);background:#fff;
-  width:min(92%,1152px);height:auto;
+  margin:var(--demo-gap) auto 32px;
+  width:min(92%,1152px);
   max-width:calc(max(280px,100dvh - 252px - var(--preview-gap) - var(--demo-gap)) * 2304 / 1362);
-  /* Crop the recording around the conversation without resizing the player. */
   aspect-ratio:3548 / 2042;
-  object-fit:contain;
-  --crop:calc(1 - 1 / var(--demo-scale));
-  object-view-box:inset(calc(70% * var(--crop)) calc(28% * var(--crop))
-                        calc(30% * var(--crop)) calc(72% * var(--crop)));
+}
+.preview-demo{
+  --focus:0;
+  --side-crop:calc(26.2% * var(--focus));
+  display:block;width:100%;height:100%;background:#fff;
+  /* The full-height chat spans x=1190..2878 in the 3548px recording. */
+  padding-inline:var(--side-crop);
+  clip-path:inset(0 var(--side-crop) round min(24px,4cqw));
+  object-fit:cover;
+  object-position:64% center;
 }
 .preview-demo:fullscreen{
-  width:100%;height:100%;max-width:none;margin:0;border-radius:0;
-  object-view-box:none;
+  padding:0;clip-path:none;object-fit:contain;object-position:center;
 }
 .profile{grid-column:1;max-width:var(--project-width)}
 .profile h2{margin:0;font-size:26px;font-weight:400;line-height:28px;letter-spacing:-.035em}
@@ -319,9 +322,11 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
       <div class="preview-content" id="preview-agents" hidden>
         <h2 class="preview-title">AI orchestrator</h2>
         <p class="preview-description">Owl proactively works toward users' business goals across the entire product, and hands back finished reports and apps.</p>
-        <video class="preview-demo" src="./message.mp4?v=6be76cd" width="3548" height="2042"
-               muted loop playsinline controls preload="none"
-               aria-label="Owl analyzes revenue changes in chat and builds a shareable app from the report."></video>
+        <div class="demo-frame">
+          <video class="preview-demo" src="./message.mp4?v=6be76cd" width="3548" height="2042"
+                 muted loop playsinline controls preload="none"
+                 aria-label="Owl analyzes revenue changes in chat and builds a shareable app from the report."></video>
+        </div>
       </div>
       <div class="preview-content" id="preview-reports" hidden></div>
       <div class="preview-content" id="preview-orders" hidden></div>
@@ -391,32 +396,22 @@ document.querySelector("#copy-email").addEventListener("click",async()=>{
 const stage=document.querySelector(".stage"),canvas=stage.querySelector(".painting"),image=stage.querySelector("img");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const demoVideo=document.querySelector(".preview-demo");
-const demoZoom={start:5,duration:1.5,scale:1.5};
+const demoZoom={start:5,duration:1.5};
 let zoomFrame=0;
 
 // Use playback time so pauses, seeking and looping keep the zoom in sync.
 function syncDemoZoom(){
   cancelAnimationFrame(zoomFrame);
   const progress=reduced.matches?0:smooth((demoVideo.currentTime-demoZoom.start)/demoZoom.duration);
-  demoVideo.style.setProperty("--demo-scale",1+(demoZoom.scale-1)*progress);
+  demoVideo.style.setProperty("--focus",progress);
   if(!reduced.matches && !demoVideo.paused && progress<1){
     zoomFrame=requestAnimationFrame(syncDemoZoom);
   }
 }
-if(CSS.supports("object-view-box","inset(0)")){
-  for(const event of ["playing","pause","seeking","seeked"]){
-    demoVideo.addEventListener(event,syncDemoZoom);
-  }
-  reduced.addEventListener("change",syncDemoZoom);
-}else{
-  // Use the same camera movement rendered into the MP4 on older browsers.
-  const original=demoVideo.src;
-  const chooseRecording=()=>{
-    demoVideo.src=reduced.matches?original:"./message-zoom.mp4";
-  };
-  chooseRecording();
-  reduced.addEventListener("change",chooseRecording);
+for(const event of ["playing","pause","seeking","seeked"]){
+  demoVideo.addEventListener(event,syncDemoZoom);
 }
+reduced.addEventListener("change",syncDemoZoom);
 const demoObserver=new IntersectionObserver(([entry])=>{
   const video=entry.target;
   if(!entry.isIntersecting)video.pause();
