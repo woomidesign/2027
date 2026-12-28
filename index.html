@@ -49,14 +49,27 @@ body{font-family:Arial,sans-serif;color:white}
   width:min(92%,480px);margin:var(--preview-gap) auto 0;text-align:center;text-wrap:balance;
   font-size:14px;line-height:1.5;color:#686868;
 }
-.preview-demo{
+.preview-desktop{
   --demo-gap:40px;
+  display:flow-root;
+  width:min(92%,1152px);
+  /* The 6% inset on every side gives the artwork a 1.596:1 aspect ratio. */
+  max-width:calc(max(280px,100dvh - 244px - var(--preview-gap) - var(--demo-gap)) * 1.596);
+  margin:var(--demo-gap) auto 32px;
+  border-radius:min(16px,2cqw);
+  background:
+    radial-gradient(ellipse 98% 109% at 108% 168%, #c4eaff 62%, #e7f6ff 81%, #a1c8f4 81.4%, transparent 94%),
+    radial-gradient(ellipse 99% 105% at -12% 163%, #a3bff1 64%, #cce8ff 82%, #edfaff 92%, #b4d5fa 92.4%, transparent 109%),
+    radial-gradient(ellipse 84% 144% at 130% 93%, #adb7ed 61%, #d5dcff 81%, #edf3ff 85%, #acccf8 85.4%, transparent 97%),
+    radial-gradient(ellipse 80% 77% at -7% -48%, #f4fbff 46%, #cfebff 85%, #abd5fa 100%, transparent 100.6%),
+    linear-gradient(135deg,#bcdfff,#ebf7ff 38%,#bfd1fd 77%,#dae4ff);
+}
+.preview-demo{
   --demo-scale:1;
-  display:block;margin:var(--demo-gap) auto 32px;border-radius:min(24px,4cqw);background:#fff;
+  display:block;width:88%;height:auto;margin:6% auto;
+  border-radius:0;background:#fff;
   border:1px solid #f5f5f7;
-  box-shadow:0 4px 18px rgb(0 0 0 / 5%);
-  width:min(92%,1152px);height:auto;
-  max-width:calc(max(280px,100dvh - 252px - var(--preview-gap) - var(--demo-gap)) * 2304 / 1362);
+  box-shadow:0 2px 5px rgb(19 41 73 / 7%),0 7px 18px rgb(19 41 73 / 14%);
   /* Crop the recording around the conversation without resizing the player. */
   aspect-ratio:3548 / 2042;
   object-fit:contain;
@@ -323,9 +336,11 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
       <div class="preview-content" id="preview-agents" hidden>
         <h2 class="preview-title">AI orchestrator</h2>
         <p class="preview-description">Owl proactively works toward users' business goals across the entire product, and hands back finished reports and apps.</p>
-        <video class="preview-demo" src="./message.mp4?v=6be76cd" width="3548" height="2042"
-               muted loop playsinline controls preload="none"
-               aria-label="Owl analyzes revenue changes in chat and builds a shareable app from the report."></video>
+        <div class="preview-desktop">
+          <video class="preview-demo" src="./message.mp4?v=6be76cd" width="3548" height="2042"
+                 muted loop playsinline controls preload="none"
+                 aria-label="Owl analyzes revenue changes in chat and builds a shareable app from the report."></video>
+        </div>
       </div>
       <div class="preview-content" id="preview-reports" hidden></div>
       <div class="preview-content" id="preview-orders" hidden></div>
