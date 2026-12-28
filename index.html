@@ -391,14 +391,14 @@ document.querySelector("#copy-email").addEventListener("click",async()=>{
 const stage=document.querySelector(".stage"),canvas=stage.querySelector(".painting"),image=stage.querySelector("img");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const demoVideo=document.querySelector(".preview-demo");
-// Settle at full size just before the first reply appears at 10.6s.
-const demoZoom={start:5,end:10.4,duration:1.5,scale:1.5};
+const demoZoom={start:5,zoomOut:45,duration:1.5,scale:1.5};
 let zoomFrame=0;
 
 // Use playback time so pauses, seeking and looping keep the zoom in sync.
 function syncDemoZoom(){
   cancelAnimationFrame(zoomFrame);
-  const {start,end,duration,scale}=demoZoom;
+  const {start,zoomOut,duration,scale}=demoZoom;
+  const end=zoomOut+duration;
   const time=demoVideo.currentTime;
   const progress=reduced.matches?0:smooth(Math.min(time-start,end-time)/duration);
   demoVideo.style.setProperty("--demo-scale",1+(scale-1)*progress);
@@ -415,7 +415,7 @@ if(CSS.supports("object-view-box","inset(0)")){
   // Use the same camera movement rendered into the MP4 on older browsers.
   const original=demoVideo.src;
   const chooseRecording=()=>{
-    demoVideo.src=reduced.matches?original:"./message-zoom.mp4?v=return-104";
+    demoVideo.src=reduced.matches?original:"./message-zoom.mp4?v=out-45";
   };
   chooseRecording();
   reduced.addEventListener("change",chooseRecording);
