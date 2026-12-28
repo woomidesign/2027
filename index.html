@@ -56,7 +56,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   --side-gap:min(3cqi,32px);
   --backdrop-ratio:1.66388;
   width:calc(100% - 2 * var(--side-gap));
-  /* Fit the full backdrop below 221px of content with 32px left at the bottom. */
+  /* Reserve room for the heading, description and bottom margin. */
   max-width:calc(max(280px,100dvh - 253px) * var(--backdrop-ratio));
   margin-inline:auto;text-align:left;
 }
@@ -71,7 +71,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 .preview-description{
   /* If the video is height-limited, use the space up to the panel's right gutter. */
   width:max-content;max-width:calc(50% + 50cqi - var(--side-gap));
-  margin:8px 0 0;text-wrap:balance;
+  margin:4px 0 0;text-wrap:balance;
   font-size:14px;line-height:1.5;color:#686868;
 }
 .preview-desktop{
