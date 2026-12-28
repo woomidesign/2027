@@ -50,10 +50,11 @@ body{font-family:Arial,sans-serif;color:white}
   font-size:14px;line-height:1.5;color:#686868;
 }
 .preview-demo{
-  display:block;margin:var(--preview-gap) auto 32px;border-radius:var(--project-radius);
-  width:auto;height:auto;max-width:92%;
+  --demo-gap:40px;
+  display:block;margin:var(--demo-gap) auto 32px;border-radius:var(--project-radius);
+  width:auto;height:auto;max-width:min(92%,1152px);aspect-ratio:2304/1420;
   /* Leave room for the nav, heading, two lines of text, gaps and bottom margin. */
-  max-height:max(280px,calc(100dvh - 284px));
+  max-height:max(280px,calc(100dvh - 252px - var(--preview-gap) - var(--demo-gap)));
 }
 .profile{grid-column:1;max-width:var(--project-width)}
 .profile h2{margin:0;font-size:26px;font-weight:400;line-height:28px;letter-spacing:-.035em}
@@ -308,8 +309,9 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
       <div class="preview-content" id="preview-agents" hidden>
         <h2 class="preview-title">AI orchestrator</h2>
         <p class="preview-description">Owl proactively works toward users' business goals across the entire product, and hands back finished reports and apps.</p>
-        <img class="preview-demo" src="./message-experience.gif" width="1152" height="664" loading="lazy"
-             alt="Owl analyzes revenue changes in chat and builds a shareable app from the report.">
+        <video class="preview-demo" src="./message.mp4" width="2304" height="1420"
+               muted loop playsinline controls preload="none"
+               aria-label="Owl analyzes revenue changes in chat and builds a shareable app from the report."></video>
       </div>
       <div class="preview-content" id="preview-reports" hidden></div>
       <div class="preview-content" id="preview-orders" hidden></div>
@@ -350,7 +352,7 @@ for(const button of projectButtons){
   button.addEventListener("click",()=>selectProject(button));
 }
 grid.addEventListener("click",event=>{
-  if(pinnedProject&&!event.target.closest(".projects, a, button, input, p")){
+  if(pinnedProject&&!event.target.closest(".projects, a, button, input, p, video")){
     selectProject(null);
   }
 });
@@ -378,6 +380,12 @@ document.querySelector("#copy-email").addEventListener("click",async()=>{
 
 const stage=document.querySelector(".stage"),canvas=stage.querySelector(".painting"),image=stage.querySelector("img");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+const demoObserver=new IntersectionObserver(([entry])=>{
+  const video=entry.target;
+  if(!entry.isIntersecting)video.pause();
+  else if(!reduced.matches)video.play().catch(()=>{ /* Native controls remain available. */ });
+});
+demoObserver.observe(document.querySelector(".preview-demo"));
 /* Scroll storyboard, reversible over one viewport
  *   0%   Full painting, moving net and leaves
  *  22%   The introduction has faded out
