@@ -51,18 +51,13 @@ body{font-family:Arial,sans-serif;color:white}
 }
 .preview-demo{
   --demo-gap:40px;
-  --demo-scale:1.5;
   display:block;margin:var(--demo-gap) auto 32px;border-radius:24px;background:#fff;
-  width:min(92%,1152px);height:auto;
-  /* Preserve the original preview width on short screens as the chat grows taller. */
+  width:min(92%,1152px);height:auto;object-fit:contain;
+  /* Preserve the original preview width on short screens. */
   max-width:calc(max(280px,100dvh - 252px - var(--preview-gap) - var(--demo-gap)) * 2304 / 1362);
-  /* Zoom around the conversation, which sits to the right of the app sidebar. */
-  aspect-ratio:3452 / calc(1938 * var(--demo-scale));
-  object-fit:cover;object-position:72.5% center;
 }
 .preview-demo:fullscreen{
   width:100%;height:100%;max-width:none;margin:0;border-radius:0;
-  object-fit:contain;object-position:center;
 }
 .profile{grid-column:1;max-width:var(--project-width)}
 .profile h2{margin:0;font-size:26px;font-weight:400;line-height:28px;letter-spacing:-.035em}
