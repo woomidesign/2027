@@ -92,29 +92,33 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 .preview-screen img{
   display:block;width:100%;height:auto;
 }
-.preview-screen > img,.whatsapp-demo{
+.preview-screen > img,.chat-demo{
   filter:drop-shadow(0 8px 20px rgb(0 0 0 / 12%));
 }
-/* Scale the fixed controls and the message viewport from the 430 × 932 Pen frame. */
-.whatsapp-demo{
-  position:relative;container-type:inline-size;aspect-ratio:430 / 932;
+/* Keep each Pen frame's header and composer fixed around a scrolling middle row. */
+.chat-demo{
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  container-type:inline-size;aspect-ratio:430 / 932;
   --unit:calc(100cqi / 430);
   border-radius:calc(42 / 430 * 100%) / calc(42 / 932 * 100%);
-  background:#f4f0ea url("./whatsapp-wallpaper.webp") center / cover;
-  overflow:hidden;
+  background:white;overflow:hidden;
 }
-.whatsapp-composer{position:absolute;top:calc(855 * var(--unit))}
-.whatsapp-chat{
-  position:absolute;inset:calc(120 * var(--unit)) 0 calc(82 * var(--unit));
+.chat-scroll{
   overflow-y:auto;scrollbar-width:none;
-  padding:calc(5 * var(--unit)) 0 calc(10 * var(--unit));
   mask-image:linear-gradient(transparent,#000 calc(5 * var(--unit)),#000 calc(100% - 8 * var(--unit)),transparent);
 }
-.whatsapp-chat::-webkit-scrollbar{display:none}
-.whatsapp-chat:focus-visible{outline:2px solid #087854;outline-offset:-2px}
+.chat-scroll::-webkit-scrollbar{display:none}
+.chat-scroll:focus-visible{outline:2px solid #087854;outline-offset:-2px}
+.whatsapp-demo{background:#f4f0ea url("./whatsapp-wallpaper.webp") center / cover}
+.whatsapp-composer{margin:calc(5 * var(--unit)) 0 calc(21 * var(--unit))}
+.whatsapp-chat{padding:calc(5 * var(--unit)) 0 calc(10 * var(--unit))}
 .whatsapp-chat .whatsapp-date{
   width:calc(168 * var(--unit));margin:0 auto calc(17 * var(--unit));
 }
+/* The iMessage conversation starts 33 units behind the contact header. */
+.imessage-chat img{margin-top:calc(-33 * var(--unit))}
+/* Let the last scroll position land between lines below the Slack header. */
+.slack-chat{padding-bottom:calc(5 * var(--unit))}
 .preview-desktop,.preview-screen{
   position:relative;isolation:isolate;overflow:clip;
 }
@@ -427,9 +431,9 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
                  alt="Owl compares the sales pipeline with next quarter’s target and shares a Forecast Tracker in Slack.">
           </div>
           <div class="preview-screen">
-            <div class="whatsapp-demo">
+            <div class="chat-demo whatsapp-demo">
               <img src="./whatsapp-header.webp" width="860" height="240" loading="lazy" alt="">
-              <div class="whatsapp-chat" role="region" aria-label="WhatsApp conversation with Owl, scroll to read" tabindex="0">
+              <div class="chat-scroll whatsapp-chat" role="region" aria-label="WhatsApp conversation with Owl, scroll to read" tabindex="0">
                 <img class="whatsapp-date" src="./whatsapp-date.webp" width="336" height="46" loading="lazy" alt="">
                 <img src="./whatsapp-long.webp" width="860" height="2272" loading="lazy"
                      alt="Owl explains why September revenue fell from $19.35M to $10.11M and shares a revenue analysis chart.">
@@ -437,8 +441,26 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
               <img class="whatsapp-composer" src="./whatsapp-composer.webp" width="860" height="112" loading="lazy" alt="">
             </div>
           </div>
-          <div class="preview-screen" aria-hidden="true"></div>
-          <div class="preview-screen" aria-hidden="true"></div>
+          <div class="preview-screen">
+            <div class="chat-demo">
+              <img src="./imessage-header.webp" width="860" height="338" loading="lazy" alt="">
+              <div class="chat-scroll imessage-chat" role="region" aria-label="iMessage conversation with Owl, scroll to read" tabindex="0">
+                <img src="./imessage-long.webp" width="860" height="2562" loading="lazy"
+                     alt="Owl compares monthly revenue from April through September and shares a chart of the September decline.">
+              </div>
+              <img src="./imessage-composer.webp" width="860" height="187" loading="lazy" alt="">
+            </div>
+          </div>
+          <div class="preview-screen">
+            <div class="chat-demo">
+              <img src="./slack-header.webp" width="860" height="244" loading="lazy" alt="">
+              <div class="chat-scroll slack-chat" role="region" aria-label="Slack conversation with Owl, scroll to read" tabindex="0">
+                <img src="./slack-long.webp" width="860" height="2186" loading="lazy"
+                     alt="Owl replies in a Slack thread with a regional breakdown of the $9.24M revenue drop and a September analysis chart.">
+              </div>
+              <img src="./slack-composer.webp" width="860" height="295" loading="lazy" alt="">
+            </div>
+          </div>
         </div>
       </div>
       <div class="preview-content" id="preview-reports" hidden></div>
@@ -562,7 +584,7 @@ function previewConversation(chat){
   if(messages.complete)observer.observe(chat);
   else messages.addEventListener("load",()=>observer.observe(chat),{once:true,signal});
 }
-previewConversation(document.querySelector(".whatsapp-chat"));
+document.querySelectorAll(".chat-scroll").forEach(previewConversation);
 
 /* Scroll storyboard, reversible over one viewport
  *   0%   Full painting, moving net and leaves
