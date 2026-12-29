@@ -571,11 +571,11 @@ const demoObserver=new IntersectionObserver(([entry])=>{
 });
 demoObserver.observe(demoVideo);
 
-// One visible timeline keeps the starts staggered even when the chats load out of order.
+// All three chats share one start and one progress value, even if they load out of order.
 function previewConversations(chats){
   if(reduced.matches||!chats.length)return;
-  const leadIn=650,stagger=800,duration=4200;
-  const pending=new Map(chats.map((chat,i)=>[chat,leadIn+i*stagger]));
+  const leadIn=650,duration=4200;
+  const pending=new Set(chats);
   const controller=new AbortController();
   const {signal}=controller;
   const replyView=document.getElementById("reply-view");
@@ -602,13 +602,11 @@ function previewConversations(chats){
   function advance(now){
     if(previous)elapsed+=Math.min(now-previous,64);
     previous=now;
-    for(const [chat,start] of pending){
-      if(elapsed<start)continue;
-      const progress=smooth((elapsed-start)/duration);
+    const progress=smooth((elapsed-leadIn)/duration);
+    for(const chat of pending){
       chat.scrollTop=(chat.scrollHeight-chat.clientHeight)*progress;
-      if(progress===1)pending.delete(chat);
     }
-    if(pending.size)frame=requestAnimationFrame(advance);
+    if(progress<1)frame=requestAnimationFrame(advance);
     else stop();
   }
   // Manual input cancels just this chat, including during its initial delay.
