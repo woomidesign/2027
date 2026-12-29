@@ -81,11 +81,11 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   margin:40px 0 var(--media-gap);border-radius:24px;
 }
 .preview-screens{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;
-  gap:var(--media-gap) min(32px,2.6%);margin-bottom:var(--media-gap);
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:min(32px,2.6%);
   container-type:inline-size;
 }
 .preview-screen{
+  display:grid;grid-template-columns:minmax(0,1fr);
   /* Use the full row width so the inset matches the video on all four sides. */
   padding:3cqi;border-radius:min(24px,4cqi);
 }
@@ -93,7 +93,32 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   display:block;width:100%;height:auto;
 }
 .preview-screen > img,.chat-demo{
+  grid-area:1 / 1;width:100%;
   filter:drop-shadow(0 8px 20px rgb(0 0 0 / 12%));
+}
+/* Layer the two views so switching keeps phone sizes and scroll positions stable. */
+#preview-agents:has(#url-view:checked) .chat-demo,
+#preview-agents:has(#reply-view:checked) .preview-screen > img{
+  visibility:hidden;opacity:0;pointer-events:none;
+}
+.screen-switch{
+  position:relative;display:grid;grid-template-columns:1fr 1fr;
+  width:min(152px,100%);height:44px;padding:4px;margin:24px auto var(--media-gap);
+  border-radius:24px;background:#e8e8ed;font-size:14px;color:#1d1d1f;
+}
+.screen-switch::before{
+  content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);
+  border-radius:20px;background:#1d1d1f;
+}
+.screen-switch:has(#reply-view:checked)::before{transform:translateX(100%)}
+.screen-switch label{position:relative;display:grid;place-items:center;border-radius:20px}
+.screen-switch input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.screen-switch label:has(:checked){color:#fff}
+.screen-switch label:has(:focus-visible){outline:2px solid #257453;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){
+  .screen-switch::before{transition:transform 200ms ease-in-out}
+  .screen-switch label{transition:color 160ms ease-in-out}
+  .preview-screen > img,.chat-demo{transition:opacity 180ms ease,visibility 180ms}
 }
 /* Keep each Pen frame's header and composer fixed around a scrolling middle row. */
 .chat-demo{
@@ -417,20 +442,10 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
                  muted loop playsinline controls preload="none"
                  aria-label="Owl analyzes revenue changes in chat and builds a shareable app from the report."></video>
         </div>
-        <div class="preview-screens">
+        <div class="preview-screens" id="conversation-previews">
           <div class="preview-screen">
             <img src="./whatsapp-1.webp" width="860" height="1864" loading="lazy"
                  alt="Owl shares a sales forecast and creates a Forecast Tracker in a WhatsApp conversation.">
-          </div>
-          <div class="preview-screen">
-            <img src="./imessage-3.webp" width="860" height="1864" loading="lazy"
-                 alt="Owl explains a sales pipeline gap and shares a Forecast Tracker in iMessage.">
-          </div>
-          <div class="preview-screen">
-            <img src="./slack-3.webp" width="860" height="1864" loading="lazy"
-                 alt="Owl compares the sales pipeline with next quarter’s target and shares a Forecast Tracker in Slack.">
-          </div>
-          <div class="preview-screen">
             <div class="chat-demo whatsapp-demo">
               <img src="./whatsapp-header.webp" width="860" height="240" loading="lazy" alt="">
               <div class="chat-scroll whatsapp-chat" role="region" aria-label="WhatsApp conversation with Owl, scroll to read" tabindex="0">
@@ -442,6 +457,8 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
             </div>
           </div>
           <div class="preview-screen">
+            <img src="./imessage-3.webp" width="860" height="1864" loading="lazy"
+                 alt="Owl explains a sales pipeline gap and shares a Forecast Tracker in iMessage.">
             <div class="chat-demo">
               <img src="./imessage-header.webp" width="860" height="338" loading="lazy" alt="">
               <div class="chat-scroll imessage-chat" role="region" aria-label="iMessage conversation with Owl, scroll to read" tabindex="0">
@@ -452,6 +469,8 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
             </div>
           </div>
           <div class="preview-screen">
+            <img src="./slack-3.webp" width="860" height="1864" loading="lazy"
+                 alt="Owl compares the sales pipeline with next quarter’s target and shares a Forecast Tracker in Slack.">
             <div class="chat-demo">
               <img src="./slack-header.webp" width="860" height="244" loading="lazy" alt="">
               <div class="chat-scroll slack-chat" role="region" aria-label="Slack conversation with Owl, scroll to read" tabindex="0">
@@ -461,6 +480,10 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
               <img src="./slack-composer.webp" width="860" height="295" loading="lazy" alt="">
             </div>
           </div>
+        </div>
+        <div class="screen-switch" role="radiogroup" aria-label="Conversation view">
+          <label><input type="radio" name="conversation" id="url-view" value="url" aria-controls="conversation-previews" checked>URL</label>
+          <label><input type="radio" name="conversation" id="reply-view" value="reply" aria-controls="conversation-previews">Reply</label>
         </div>
       </div>
       <div class="preview-content" id="preview-reports" hidden></div>
@@ -555,16 +578,22 @@ function previewConversations(chats){
   const pending=new Map(chats.map((chat,i)=>[chat,leadIn+i*stagger]));
   const controller=new AbortController();
   const {signal}=controller;
-  let frame=0,previous=0,elapsed=0;
+  const replyView=document.getElementById("reply-view");
+  let frame=0,previous=0,elapsed=0,inView=false;
   const observer=new IntersectionObserver(([entry])=>{
+    inView=entry.intersectionRatio>=.7;
+    syncPlayback();
+  },{threshold:.7});
+  function syncPlayback(){
     if(signal.aborted)return;
-    if(entry.intersectionRatio>=.7){
+    if(inView && replyView.checked){
       if(!frame)frame=requestAnimationFrame(advance);
     }else{
       cancelAnimationFrame(frame);
       frame=previous=0;
     }
-  },{threshold:.7});
+  }
+  document.querySelector(".screen-switch").addEventListener("change",syncPlayback,{signal});
   function stop(){
     cancelAnimationFrame(frame);
     observer.disconnect();
