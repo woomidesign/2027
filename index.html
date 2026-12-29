@@ -548,15 +548,16 @@ const demoObserver=new IntersectionObserver(([entry])=>{
 });
 demoObserver.observe(demoVideo);
 
-// Scroll the real message list once so manual scrolling continues from the same spot.
-function previewConversation(chat){
-  if(reduced.matches)return;
-  const messages=chat.lastElementChild;
+// One visible timeline keeps the starts staggered even when the chats load out of order.
+function previewConversations(chats){
+  if(reduced.matches||!chats.length)return;
+  const leadIn=650,stagger=1500,duration=4800;
+  const pending=new Map(chats.map((chat,i)=>[chat,leadIn+i*stagger]));
   const controller=new AbortController();
   const {signal}=controller;
-  const delay=650,duration=4800;
   let frame=0,previous=0,elapsed=0;
   const observer=new IntersectionObserver(([entry])=>{
+    if(signal.aborted)return;
     if(entry.intersectionRatio>=.7){
       if(!frame)frame=requestAnimationFrame(advance);
     }else{
@@ -572,19 +573,38 @@ function previewConversation(chat){
   function advance(now){
     if(previous)elapsed+=Math.min(now-previous,64);
     previous=now;
-    const progress=smooth((elapsed-delay)/duration);
-    chat.scrollTop=(chat.scrollHeight-chat.clientHeight)*progress;
-    if(progress<1)frame=requestAnimationFrame(advance);
+    for(const [chat,start] of pending){
+      if(elapsed<start)continue;
+      const progress=smooth((elapsed-start)/duration);
+      chat.scrollTop=(chat.scrollHeight-chat.clientHeight)*progress;
+      if(progress===1)pending.delete(chat);
+    }
+    if(pending.size)frame=requestAnimationFrame(advance);
     else stop();
   }
-  for(const event of ["wheel","pointerdown","touchstart","keydown"]){
-    chat.addEventListener(event,stop,{passive:true,signal});
+  // Manual input cancels just this chat, including during its initial delay.
+  for(const chat of chats){
+    function takeOver(){
+      pending.delete(chat);
+      if(!pending.size)stop();
+    }
+    for(const event of ["wheel","pointerdown","touchstart","keydown"]){
+      chat.addEventListener(event,takeOver,{passive:true,signal});
+    }
   }
   reduced.addEventListener("change",stop,{signal});
-  if(messages.complete)observer.observe(chat);
-  else messages.addEventListener("load",()=>observer.observe(chat),{once:true,signal});
+  const messages=chats.map(chat=>chat.lastElementChild);
+  function observeWhenReady(){
+    if(messages.every(image=>image.complete))observer.observe(chats[0].parentElement);
+  }
+  for(const image of messages){
+    if(image.complete)continue;
+    image.addEventListener("load",observeWhenReady,{once:true,signal});
+    image.addEventListener("error",observeWhenReady,{once:true,signal});
+  }
+  observeWhenReady();
 }
-document.querySelectorAll(".chat-scroll").forEach(previewConversation);
+previewConversations([...document.querySelectorAll(".chat-scroll")]);
 
 /* Scroll storyboard, reversible over one viewport
  *   0%   Full painting, moving net and leaves
