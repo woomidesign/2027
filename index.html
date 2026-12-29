@@ -571,68 +571,6 @@ const demoObserver=new IntersectionObserver(([entry])=>{
 });
 demoObserver.observe(demoVideo);
 
-// All three chats share one start and one progress value, even if they load out of order.
-function previewConversations(chats){
-  if(reduced.matches||!chats.length)return;
-  const leadIn=650,duration=4200;
-  const pending=new Set(chats);
-  const controller=new AbortController();
-  const {signal}=controller;
-  const replyView=document.getElementById("reply-view");
-  let frame=0,previous=0,elapsed=0,inView=false;
-  const observer=new IntersectionObserver(([entry])=>{
-    inView=entry.intersectionRatio>=.7;
-    syncPlayback();
-  },{threshold:.7});
-  function syncPlayback(){
-    if(signal.aborted)return;
-    if(inView && replyView.checked){
-      if(!frame)frame=requestAnimationFrame(advance);
-    }else{
-      cancelAnimationFrame(frame);
-      frame=previous=0;
-    }
-  }
-  document.querySelector(".screen-switch").addEventListener("change",syncPlayback,{signal});
-  function stop(){
-    cancelAnimationFrame(frame);
-    observer.disconnect();
-    controller.abort();
-  }
-  function advance(now){
-    if(previous)elapsed+=Math.min(now-previous,64);
-    previous=now;
-    const progress=smooth((elapsed-leadIn)/duration);
-    for(const chat of pending){
-      chat.scrollTop=(chat.scrollHeight-chat.clientHeight)*progress;
-    }
-    if(progress<1)frame=requestAnimationFrame(advance);
-    else stop();
-  }
-  // Manual input cancels just this chat, including during its initial delay.
-  for(const chat of chats){
-    function takeOver(){
-      pending.delete(chat);
-      if(!pending.size)stop();
-    }
-    for(const event of ["wheel","pointerdown","touchstart","keydown"]){
-      chat.addEventListener(event,takeOver,{passive:true,signal});
-    }
-  }
-  reduced.addEventListener("change",stop,{signal});
-  const messages=chats.map(chat=>chat.lastElementChild);
-  function observeWhenReady(){
-    if(messages.every(image=>image.complete))observer.observe(chats[0].parentElement);
-  }
-  for(const image of messages){
-    if(image.complete)continue;
-    image.addEventListener("load",observeWhenReady,{once:true,signal});
-    image.addEventListener("error",observeWhenReady,{once:true,signal});
-  }
-  observeWhenReady();
-}
-previewConversations([...document.querySelectorAll(".chat-scroll")]);
-
 /* Scroll storyboard, reversible over one viewport
  *   0%   Full painting, moving net and leaves
  *  22%   The introduction has faded out
