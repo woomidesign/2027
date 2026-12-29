@@ -91,7 +91,29 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 }
 .preview-screen img{
   display:block;width:100%;height:auto;
+}
+.preview-screen > img,.whatsapp-demo{
   filter:drop-shadow(0 8px 20px rgb(0 0 0 / 12%));
+}
+/* Scale the fixed controls and the message viewport from the 430 × 932 Pen frame. */
+.whatsapp-demo{
+  position:relative;container-type:inline-size;aspect-ratio:430 / 932;
+  --unit:calc(100cqi / 430);
+  border-radius:calc(42 / 430 * 100%) / calc(42 / 932 * 100%);
+  background:#f4f0ea url("./whatsapp-wallpaper.webp") center / cover;
+  overflow:hidden;
+}
+.whatsapp-composer{position:absolute;top:calc(855 * var(--unit))}
+.whatsapp-chat{
+  position:absolute;inset:calc(120 * var(--unit)) 0 calc(82 * var(--unit));
+  overflow-y:auto;scrollbar-width:none;
+  padding:calc(5 * var(--unit)) 0 calc(10 * var(--unit));
+  mask-image:linear-gradient(transparent,#000 calc(5 * var(--unit)),#000 calc(100% - 8 * var(--unit)),transparent);
+}
+.whatsapp-chat::-webkit-scrollbar{display:none}
+.whatsapp-chat:focus-visible{outline:2px solid #087854;outline-offset:-2px}
+.whatsapp-chat .whatsapp-date{
+  width:calc(168 * var(--unit));margin:0 auto calc(17 * var(--unit));
 }
 .preview-desktop,.preview-screen{
   position:relative;isolation:isolate;overflow:clip;
@@ -404,7 +426,17 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
             <img src="./slack-3.webp" width="860" height="1864" loading="lazy"
                  alt="Owl compares the sales pipeline with next quarter’s target and shares a Forecast Tracker in Slack.">
           </div>
-          <div class="preview-screen" aria-hidden="true"></div>
+          <div class="preview-screen">
+            <div class="whatsapp-demo">
+              <img src="./whatsapp-header.webp" width="860" height="240" loading="lazy" alt="">
+              <div class="whatsapp-chat" role="region" aria-label="WhatsApp conversation with Owl, scroll to read" tabindex="0">
+                <img class="whatsapp-date" src="./whatsapp-date.webp" width="336" height="46" loading="lazy" alt="">
+                <img src="./whatsapp-long.webp" width="860" height="2272" loading="lazy"
+                     alt="Owl explains why September revenue fell from $19.35M to $10.11M and shares a revenue analysis chart.">
+              </div>
+              <img class="whatsapp-composer" src="./whatsapp-composer.webp" width="860" height="112" loading="lazy" alt="">
+            </div>
+          </div>
           <div class="preview-screen" aria-hidden="true"></div>
           <div class="preview-screen" aria-hidden="true"></div>
         </div>
@@ -493,6 +525,45 @@ const demoObserver=new IntersectionObserver(([entry])=>{
   else if(!reduced.matches)video.play().catch(()=>{ /* Native controls remain available. */ });
 });
 demoObserver.observe(demoVideo);
+
+// Scroll the real message list once so manual scrolling continues from the same spot.
+function previewConversation(chat){
+  if(reduced.matches)return;
+  const messages=chat.lastElementChild;
+  const controller=new AbortController();
+  const {signal}=controller;
+  const delay=650,duration=4800;
+  let frame=0,previous=0,elapsed=0;
+  const observer=new IntersectionObserver(([entry])=>{
+    if(entry.intersectionRatio>=.7){
+      if(!frame)frame=requestAnimationFrame(advance);
+    }else{
+      cancelAnimationFrame(frame);
+      frame=previous=0;
+    }
+  },{threshold:.7});
+  function stop(){
+    cancelAnimationFrame(frame);
+    observer.disconnect();
+    controller.abort();
+  }
+  function advance(now){
+    if(previous)elapsed+=Math.min(now-previous,64);
+    previous=now;
+    const progress=smooth((elapsed-delay)/duration);
+    chat.scrollTop=(chat.scrollHeight-chat.clientHeight)*progress;
+    if(progress<1)frame=requestAnimationFrame(advance);
+    else stop();
+  }
+  for(const event of ["wheel","pointerdown","touchstart","keydown"]){
+    chat.addEventListener(event,stop,{passive:true,signal});
+  }
+  reduced.addEventListener("change",stop,{signal});
+  if(messages.complete)observer.observe(chat);
+  else messages.addEventListener("load",()=>observer.observe(chat),{once:true,signal});
+}
+previewConversation(document.querySelector(".whatsapp-chat"));
+
 /* Scroll storyboard, reversible over one viewport
  *   0%   Full painting, moving net and leaves
  *  22%   The introduction has faded out
