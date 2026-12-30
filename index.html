@@ -48,6 +48,8 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   position:absolute;inset:0 0 0 var(--panel-edge);background:#fff;border-left:1px solid #ece7e3;
 }
 .transition .project-preview{position:fixed}
+/* Keep the preview video paused while the painting covers the project list. */
+.portfolio-grid[inert] .project-preview{display:none}
 .preview-bar{
   display:grid;place-items:center;height:52px;border-bottom:1px solid #ece7e3;
   font-size:16px;font-weight:400;
@@ -530,6 +532,7 @@ function selectProject(button){
 for(const button of projectButtons){
   button.addEventListener("click",()=>selectProject(button));
 }
+selectProject(projectButtons[0]);
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape"&&!previewArea.hidden)selectProject(null);
 });
@@ -676,6 +679,10 @@ function followScroll(){
   if(!geometry.enabled||transitionFrame)return;
   previousTick=0;
   transitionFrame=requestAnimationFrame(tickTransition);
+}
+// Start on the projects, keeping the painting one scroll above and its link intact.
+if(!location.hash || location.hash==="#portfolio"){
+  document.getElementById("portfolio").scrollIntoView({behavior:"instant",block:"start"});
 }
 measureTransition();
 addEventListener("scroll",followScroll,{passive:true});
