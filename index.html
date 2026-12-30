@@ -84,6 +84,8 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:min(32px,2.6%);
   container-type:inline-size;
 }
+.preview-screens:last-child{margin-bottom:var(--media-gap)}
+.preview-screen:empty::after{content:"";aspect-ratio:430 / 932}
 .preview-screen{
   display:grid;grid-template-columns:minmax(0,1fr);
   /* Use the full row width so the inset matches the video on all four sides. */
@@ -484,6 +486,9 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
         <div class="screen-switch" role="radiogroup" aria-label="Conversation view">
           <label><input type="radio" name="conversation" id="url-view" value="url" aria-controls="conversation-previews" checked>URL</label>
           <label><input type="radio" name="conversation" id="reply-view" value="reply" aria-controls="conversation-previews">Reply</label>
+        </div>
+        <div class="preview-screens">
+          <div class="preview-screen" aria-hidden="true"></div>
         </div>
       </div>
       <div class="preview-content" id="preview-reports" hidden></div>
