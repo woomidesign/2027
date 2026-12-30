@@ -54,7 +54,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   display:grid;place-items:center;height:52px;border-bottom:1px solid #ece7e3;
   font-size:16px;font-weight:400;
 }
-#preview-agents{
+.preview-content{
   --side-gap:min(3cqi,32px);
   --backdrop-ratio:1.66388;
   --media-gap:32px;
@@ -507,7 +507,10 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
                  aria-label="Review a renewal goal, select Edit goal, and save changes in Owl chat."></video>
         </div>
       </div>
-      <div class="preview-content" id="preview-persona" hidden></div>
+      <div class="preview-content" id="preview-persona" hidden>
+        <h2 class="preview-title">Owl</h2>
+        <p class="preview-description">Owl proactively works toward users' business goals across the entire product, and hands back finished reports and apps.</p>
+      </div>
       <div class="preview-content" id="preview-reports" hidden></div>
       <div class="preview-content" id="preview-orders" hidden></div>
       <div class="preview-content" id="preview-shopping" hidden></div>
