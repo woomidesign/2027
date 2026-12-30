@@ -167,14 +167,16 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 .preview-screen:nth-child(3n+2)::before{left:50%;transform:translateX(-50%)}
 .preview-screen:nth-child(3n)::before{left:auto;right:0}
 .preview-demo{
-  --demo-scale:1;
   display:block;width:100%;height:auto;
   border-radius:16px;background:#fff;
   border:1px solid #f5f5f7;
   box-shadow:0 2px 5px rgb(0 0 0 / 5%),0 8px 20px rgb(0 0 0 / 12%);
-  /* Crop the recording around the conversation without resizing the player. */
   aspect-ratio:3548 / 2042;
   object-fit:contain;
+}
+.message-demo{
+  /* The goal walkthrough already includes its own camera movement. */
+  --demo-scale:1;
   --crop:calc(1 - 1 / var(--demo-scale));
   object-view-box:inset(calc(70% * var(--crop)) calc(28% * var(--crop))
                         calc(30% * var(--crop)) calc(72% * var(--crop)));
@@ -439,7 +441,7 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
         <h2 class="preview-title">AI orchestrator</h2>
         <p class="preview-description">Owl proactively works toward users' business goals across the entire product, and hands back finished reports and apps.</p>
         <div class="preview-desktop">
-          <video class="preview-demo" src="./message.mp4?v=6be76cd" width="3548" height="2042"
+          <video class="preview-demo message-demo" src="./message.mp4?v=6be76cd" width="3548" height="2042"
                  muted loop playsinline controls preload="none"
                  aria-label="Owl analyzes revenue changes in chat and builds a shareable app from the report."></video>
         </div>
@@ -486,7 +488,11 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
           <label><input type="radio" name="conversation" id="url-view" value="url" aria-controls="conversation-previews" checked>URL</label>
           <label><input type="radio" name="conversation" id="reply-view" value="reply" aria-controls="conversation-previews">Reply</label>
         </div>
-        <div class="preview-desktop" aria-hidden="true"></div>
+        <div class="preview-desktop">
+          <video class="preview-demo goal-demo" src="./goal.mp4" poster="./goal-poster.webp"
+                 width="2560" height="1476" muted loop playsinline controls preload="none"
+                 aria-label="Review a renewal goal, select Edit goal, and save changes in Owl chat."></video>
+        </div>
       </div>
       <div class="preview-content" id="preview-reports" hidden></div>
       <div class="preview-content" id="preview-orders" hidden></div>
@@ -536,7 +542,7 @@ document.querySelector("#copy-email").addEventListener("click",async()=>{
 
 const stage=document.querySelector(".stage"),canvas=stage.querySelector(".painting"),image=stage.querySelector("img");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-const demoVideo=document.querySelector(".preview-demo");
+const demoVideo=document.querySelector(".message-demo");
 const demoZoom={start:5,zoomOut:45,duration:1.5,scale:1.5};
 let zoomFrame=0;
 
@@ -566,12 +572,16 @@ if(CSS.supports("object-view-box","inset(0)")){
   chooseRecording();
   reduced.addEventListener("change",chooseRecording);
 }
-const demoObserver=new IntersectionObserver(([entry])=>{
-  const video=entry.target;
-  if(!entry.isIntersecting)video.pause();
-  else if(!reduced.matches)video.play().catch(()=>{ /* Native controls remain available. */ });
-});
-demoObserver.observe(demoVideo);
+function observeDemo(video,threshold=0){
+  const observer=new IntersectionObserver(([entry])=>{
+    if(!entry.isIntersecting || entry.intersectionRatio<threshold)video.pause();
+    else if(!reduced.matches)video.play().catch(()=>{ /* Native controls remain available. */ });
+  },{threshold});
+  observer.observe(video);
+}
+observeDemo(demoVideo);
+// Wait until most of the walkthrough is visible before starting it.
+observeDemo(document.querySelector(".goal-demo"),.55);
 
 /* Scroll storyboard, reversible over one viewport
  *   0%   Full painting, moving net and leaves
