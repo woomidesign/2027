@@ -176,10 +176,26 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   object-fit:contain;
 }
 .goal-demo:not(:fullscreen){object-fit:cover}
+.owl-media{
+  display:grid;grid-template-columns:min(65.6%,max(280px,100dvh - 253px)) minmax(0,1fr);
+  column-gap:min(3.2cqi,36px);margin:40px 0 var(--media-gap);
+}
 .wafer-demo{
-  display:block;width:min(100%,max(280px,100dvh - 253px));height:auto;
+  display:block;width:100%;height:auto;
   aspect-ratio:1 / 1;object-fit:cover;object-position:center;
-  margin:40px 0 var(--media-gap);border-radius:min(24px,4cqi);
+  border-radius:min(24px,4cqi);
+}
+.owl-gallery:not([hidden]){
+  container-type:size;display:grid;grid-template-columns:repeat(3,auto);
+  place-content:space-between;
+}
+.owl-gallery canvas{display:block;width:min(26.5cqw,14.4cqh);height:auto;aspect-ratio:1}
+.project-preview{container-name:projects}
+@container projects (max-width:550px){
+  .owl-media{display:block}
+  .owl-gallery:not([hidden]){grid-template-columns:repeat(4,auto);aspect-ratio:1.42;margin-top:26px}
+  .owl-gallery canvas{width:18.5cqw}
+  .owl-gallery canvas:nth-child(n+13){display:none}
 }
 .message-demo{
   border:1px solid #f5f5f7;background:#fff;
@@ -258,8 +274,9 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 @media (max-width:520px){
   .portfolio-grid{--project-width:100%}
   .project-preview{display:none}
-  .projects .wafer-demo{margin:16px 0 0;border-radius:var(--project-radius)}
-  .projects td:has([aria-pressed="false"]) .wafer-demo{display:none}
+  .projects .owl-media{display:block;margin:16px 0 0;container:projects / inline-size}
+  .projects .wafer-demo{border-radius:var(--project-radius)}
+  .projects td:has([aria-pressed="false"]) .owl-media{display:none}
   .profile{grid-column:1 / span 4}
 }
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
@@ -517,9 +534,12 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
       <div class="preview-content" id="preview-persona" hidden>
         <h2 class="preview-title">Owls</h2>
         <p class="preview-description">With multiple Owls, it's easy to lose track of what each one does. Giving each a named persona and<br>a customizable character lets users match every Owl's role to their own mental model.</p>
-        <video class="wafer-demo" src="./wafer-color.mp4" poster="./wafer-poster.webp"
-               width="2880" height="2160" muted loop playsinline preload="none" disablepictureinpicture
-               aria-label="Waves of color move through a microchip pattern made of black symbols on colored squares."></video>
+        <div class="owl-media">
+          <video class="wafer-demo" src="./wafer-color.mp4" poster="./wafer-poster.webp"
+                 width="2880" height="2160" muted loop playsinline preload="none" disablepictureinpicture
+                 aria-label="Waves of color move through a microchip pattern made of black symbols on colored squares."></video>
+          <div class="owl-gallery" role="img" aria-label="An animated grid of owls with different silhouettes, masks, beaks and patterns."></div>
+        </div>
       </div>
       <div class="preview-content" id="preview-reports" hidden>
         <h2 class="preview-title">AI orchestrator</h2>
@@ -621,16 +641,16 @@ observeDemo(demoVideo);
 observeDemo(document.querySelector(".goal-demo"),.55);
 
 // On phones the side panel is hidden. Keep the same video in the active project row.
-const waferDemo=document.querySelector(".wafer-demo");
+const owlMedia=document.querySelector(".owl-media");
 const personaRow=document.querySelector('[aria-controls="preview-persona"]').closest("td");
 const compactPreview=matchMedia("(max-width:520px)");
 function placeWafer(){
   const target=compactPreview.matches?personaRow:document.getElementById("preview-persona");
-  if(waferDemo.parentElement!==target)target.append(waferDemo);
+  if(owlMedia.parentElement!==target)target.append(owlMedia);
 }
 placeWafer();
 compactPreview.addEventListener("change",placeWafer);
-observeDemo(waferDemo);
+observeDemo(owlMedia.querySelector("video"));
 
 /* Scroll storyboard, reversible over one viewport
  *   0%   Full painting, moving net and leaves
@@ -995,4 +1015,6 @@ Promise.all([image.decode(),courtImage.decode(),netImage.decode()]).then(start).
 canvas.addEventListener("webglcontextlost",e=>{
   e.preventDefault();renderer=null;stage.classList.remove("ready");
 });
-</script></body></html>
+</script>
+<script type="module" src="./owl-grid.js"></script>
+</body></html>
