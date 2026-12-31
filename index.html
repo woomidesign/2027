@@ -176,6 +176,11 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   object-fit:contain;
 }
 .goal-demo:not(:fullscreen){object-fit:cover}
+#preview-persona{--backdrop-ratio:calc(4 / 3)}
+.wafer-demo{
+  display:block;width:100%;height:auto;
+  margin:40px 0 var(--media-gap);border-radius:min(24px,4cqi);
+}
 .message-demo{
   border:1px solid #f5f5f7;background:#fff;
   /* The goal walkthrough already includes its own camera movement. */
@@ -253,6 +258,8 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 @media (max-width:520px){
   .portfolio-grid{--project-width:100%}
   .project-preview{display:none}
+  .projects .wafer-demo{margin:16px 0 0;border-radius:var(--project-radius)}
+  .projects td:has([aria-pressed="false"]) .wafer-demo{display:none}
   .profile{grid-column:1 / span 4}
 }
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
@@ -510,6 +517,9 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
       <div class="preview-content" id="preview-persona" hidden>
         <h2 class="preview-title">Owls</h2>
         <p class="preview-description">With multiple Owls, it's easy to lose track of what each one does. Giving each a named persona and<br>a customizable character lets users match every Owl's role to their own mental model.</p>
+        <video class="wafer-demo" src="./wafer-color.mp4" poster="./wafer-poster.webp"
+               width="2880" height="2160" muted loop playsinline preload="none" disablepictureinpicture
+               aria-label="Waves of color move through a microchip pattern made of black symbols on colored squares."></video>
       </div>
       <div class="preview-content" id="preview-reports" hidden>
         <h2 class="preview-title">AI orchestrator</h2>
@@ -609,6 +619,18 @@ function observeDemo(video,threshold=0){
 observeDemo(demoVideo);
 // Wait until most of the walkthrough is visible before starting it.
 observeDemo(document.querySelector(".goal-demo"),.55);
+
+// On phones the side panel is hidden. Keep the same video in the active project row.
+const waferDemo=document.querySelector(".wafer-demo");
+const personaRow=document.querySelector('[aria-controls="preview-persona"]').closest("td");
+const compactPreview=matchMedia("(max-width:520px)");
+function placeWafer(){
+  const target=compactPreview.matches?personaRow:document.getElementById("preview-persona");
+  if(waferDemo.parentElement!==target)target.append(waferDemo);
+}
+placeWafer();
+compactPreview.addEventListener("change",placeWafer);
+observeDemo(waferDemo);
 
 /* Scroll storyboard, reversible over one viewport
  *   0%   Full painting, moving net and leaves
