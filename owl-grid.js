@@ -77,15 +77,17 @@ function paint(ctx,from,to,p,beat){
   ctx.fillStyle=print;ctx.fill(owl.pattern);
   ctx.restore();
 
-  ctx.strokeStyle=ink;ctx.lineJoin=owl.m>=5?"round":"miter";ctx.lineWidth=5;
+  ctx.strokeStyle=ink;ctx.lineJoin=owl.m>=5&&(owl.h<2||owl.h===4)?"round":"miter";ctx.lineWidth=5;
   ctx.stroke(mask);ctx.fillStyle=face;ctx.fill(mask);
+  ctx.fillStyle=ink;
+  for(const pattern of owl.eyes)ctx.fill(pattern,"evenodd");
   for(const x of [35,85]){
     ctx.save();ctx.translate(x,53);
     for(const radius of [13,10,6]){
-      ctx.fillStyle=radius===10?iris:ink;
+      ctx.fillStyle=radius===10?iris:"#1D1C12";
       ctx.beginPath();ctx.arc(0,0,radius,0,2*Math.PI);ctx.fill();
     }
-    ctx.translate(-12,-14);ctx.fill(lid);
+    ctx.fillStyle=ink;ctx.translate(-12,-14);ctx.fill(lid);
     ctx.restore();
   }
   ctx.lineJoin="round";ctx.lineWidth=4;ctx.strokeStyle="#1D1C12";
@@ -143,13 +145,14 @@ function resize(){
   update();
 }
 async function prepare(){
-  const res=await fetch("./owl-art.json");
+  const res=await fetch("./owl-art.json?v=8bf22565");
   if(!res.ok)throw new Error('Owl artwork unavailable');
-  const {heads,masks,beaks,patterns,designs:items}=await res.json();
+  const {heads,masks,beaks,patterns,eyePatterns,designs:items}=await res.json();
   for(const shape of [...heads,...masks,...beaks])shape.path=new Path2D(shape.d);
+  const eyes=eyePatterns.map(pair=>pair.map(d=>new Path2D(d)));
   designs=items.map((owl,i)=>({
     ...owl, head:heads[owl.h], mask:masks[owl.m], beak:beaks[owl.b],
-    pattern:new Path2D(patterns[i])
+    pattern:new Path2D(patterns[i]),eyes:eyes[owl.e]
   }));
   resize();
 }
