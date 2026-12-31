@@ -187,19 +187,19 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   border-radius:min(24px,4cqi);
 }
 .owl-gallery:not([hidden]){
-  --side:4;
+  --side:4;--owl-scale:.75;
   container-type:size;display:grid;grid-template-columns:repeat(var(--side),auto);
-  place-content:center;gap:8%;
+  place-content:center;gap:8.5%;
 }
-.owl-gallery canvas{display:block;width:9.52cqw;height:auto;aspect-ratio:1}
+.owl-gallery canvas{display:block;width:calc(13.6cqw * var(--owl-scale));height:auto;aspect-ratio:1}
 @container owl-pair (max-width:550px){
   .owl-gallery:not([hidden]){--side:3}
-  .owl-gallery canvas{width:14.7cqw}
+  .owl-gallery canvas{width:calc(21cqw * var(--owl-scale))}
   .owl-gallery canvas:nth-child(n+10){display:none}
 }
 @container owl-pair (max-width:250px){
   .owl-gallery:not([hidden]){--side:2}
-  .owl-gallery canvas{width:24.5cqw}
+  .owl-gallery canvas{width:calc(35cqw * var(--owl-scale))}
   .owl-gallery canvas:nth-child(n+5){display:none}
 }
 .message-demo{
