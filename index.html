@@ -176,9 +176,9 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   object-fit:contain;
 }
 .goal-demo:not(:fullscreen){object-fit:cover}
-#preview-persona{--backdrop-ratio:calc(4 / 3)}
 .wafer-demo{
-  display:block;width:100%;height:auto;
+  display:block;width:min(100%,max(280px,100dvh - 253px));height:auto;
+  aspect-ratio:1 / 1;object-fit:cover;object-position:center;
   margin:40px 0 var(--media-gap);border-radius:min(24px,4cqi);
 }
 .message-demo{
