@@ -1,6 +1,6 @@
 const gallery=document.querySelector(".owl-gallery");
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
-const order=[0,42,59,56,29,19,38,3,46,41,13,6,22,64,35,44,34,18,10,17,27,60,51,55,4,28,24,26,39,5,61,12,32,43,33,49,16,52,21,57,9,45,11,23,53,14,58,7,37,2,30,54,25,48,20,40,1,62,8,36,47,31,63,15,50];
+const order=[0,42,59,39,22,26,30,54,1,45,10,35,18,63,44,7,51,34,16,60,5,46,2,32,15,57,20,49,11,48,29,53,17,58,50,12,28,38,21,52,6,40,3,33,62,25,61,43,9,41,13,36,14,4,55,47,31,24,27,64,8,56,23,37,19];
 const video=document.querySelector(".wafer-demo");
 // The four color sweeps in the square crop, in seconds from the first video frame.
 const beats=[
@@ -15,7 +15,7 @@ const ease=t=>t*t*t*(10+t*(-15+6*t));
 const clamp=t=>Math.max(0,Math.min(1,t));
 const mix=(x,y,t)=>x+(y-x)*t;
 const lid=new Path2D("M0 8q12-15 24 0-12-8-24 0z");
-const cells=Array.from({length:15},()=>{
+const cells=Array.from({length:16},()=>{
   const canvas=document.createElement("canvas");
   canvas.setAttribute("aria-hidden","true");
   gallery.append(canvas);
@@ -93,26 +93,25 @@ function paint(ctx,from,to,p,beat){
   if(p>0 && p<1)checker(ctx,p,beat);
 }
 
-let designs,visible=false,raf,lastSlot=-1,loops=0,lastTime=0;
+let designs,side=4,visible=false,raf,lastSlot=-1,loops=0,lastTime=0;
 function draw(seconds){
   const next=beats.findIndex(b=>seconds<b.at+halfWindow);
   const slot=loops*beats.length+(next<0?beats.length:next);
   const beat=beats[next];
   const waiting=!beat || seconds<beat.at-halfWindow;
   if(waiting && lastSlot===slot)return;
-  const cols=cells[12].canvas.offsetWidth?3:4;
-  const rows=cols===3?5:3;
-  const id=i=>designs[order[(slot*15+i)%order.length]];
-  for(let i=0;i<cols*rows;i++){
-    const x=i%cols,y=Math.floor(i/cols);
-    const side=(x+y)&1;
+  const count=side*side;
+  const id=i=>designs[order[(slot*count+i)%order.length]];
+  for(let i=0;i<count;i++){
+    const x=i%side,y=Math.floor(i/side);
+    const parity=(x+y)&1;
     let p=0;
     if(!waiting){
-      const rank=beat.phase(x/(cols-1),y/(rows-1));
-      const start=beat.at-halfWindow+separation*side+sweep*rank;
+      const rank=beat.phase(x/(side-1),y/(side-1));
+      const start=beat.at-halfWindow+separation*parity+sweep*rank;
       p=clamp((seconds-start)/duration);
     }
-    paint(cells[i],id(i),id(i+15),p,beat);
+    paint(cells[i],id(i),id(i+count),p,beat);
   }
   lastSlot=slot;
 }
@@ -120,7 +119,7 @@ function draw(seconds){
 function tick(){
   const time=video.currentTime;
   // Advance four designs per cell each time the adjacent 10.8 s loop wraps.
-  if(lastTime>10 && time<1)loops=(loops+1)%13;
+  if(lastTime>10 && time<1)loops=(loops+1)%order.length;
   lastTime=time;
   draw(time);
   if(!video.paused)raf=requestAnimationFrame(tick);
@@ -136,6 +135,7 @@ video.addEventListener("playing",update);
 video.addEventListener("seeked",update);
 function resize(){
   if(!gallery.offsetWidth)return;
+  side=Number(getComputedStyle(gallery).getPropertyValue("--side"));
   const size=Math.ceil(cells[0].canvas.getBoundingClientRect().width*Math.max(2,devicePixelRatio));
   for(const {canvas} of cells){
     if(canvas.width!==size)canvas.width=canvas.height=size;

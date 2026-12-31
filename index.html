@@ -177,8 +177,9 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 }
 .goal-demo:not(:fullscreen){object-fit:cover}
 .owl-media{
-  display:grid;grid-template-columns:min(65.6%,max(280px,100dvh - 253px)) minmax(0,1fr);
-  column-gap:min(3.2cqi,36px);margin:40px 0 var(--media-gap);
+  container:owl-pair / inline-size;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:min(3.4%,36px);margin:40px 0 var(--media-gap);
 }
 .wafer-demo{
   display:block;width:100%;height:auto;
@@ -186,16 +187,20 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   border-radius:min(24px,4cqi);
 }
 .owl-gallery:not([hidden]){
-  container-type:size;display:grid;grid-template-columns:repeat(3,auto);
+  --side:4;
+  container-type:size;display:grid;grid-template-columns:repeat(var(--side),auto);
   place-content:space-between;
 }
-.owl-gallery canvas{display:block;width:min(21.2cqw,11.52cqh);height:auto;aspect-ratio:1}
-.project-preview{container-name:projects}
-@container projects (max-width:550px){
-  .owl-media{display:block}
-  .owl-gallery:not([hidden]){grid-template-columns:repeat(4,auto);aspect-ratio:1.42;margin-top:26px}
-  .owl-gallery canvas{width:14.8cqw}
-  .owl-gallery canvas:nth-child(n+13){display:none}
+.owl-gallery canvas{display:block;width:13.6cqw;height:auto;aspect-ratio:1}
+@container owl-pair (max-width:550px){
+  .owl-gallery:not([hidden]){--side:3}
+  .owl-gallery canvas{width:21cqw}
+  .owl-gallery canvas:nth-child(n+10){display:none}
+}
+@container owl-pair (max-width:250px){
+  .owl-gallery:not([hidden]){--side:2}
+  .owl-gallery canvas{width:35cqw}
+  .owl-gallery canvas:nth-child(n+5){display:none}
 }
 .message-demo{
   border:1px solid #f5f5f7;background:#fff;
@@ -274,7 +279,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 @media (max-width:520px){
   .portfolio-grid{--project-width:100%}
   .project-preview{display:none}
-  .projects .owl-media{display:block;margin:16px 0 0;container:projects / inline-size}
+  .projects .owl-media{margin:16px 0 0}
   .projects .wafer-demo{border-radius:var(--project-radius)}
   .projects td:has([aria-pressed="false"]) .owl-media{display:none}
   .profile{grid-column:1 / span 4}
@@ -1016,5 +1021,5 @@ canvas.addEventListener("webglcontextlost",e=>{
   e.preventDefault();renderer=null;stage.classList.remove("ready");
 });
 </script>
-<script type="module" src="./owl-grid.js?v=c84f8017"></script>
+<script type="module" src="./owl-grid.js?v=810f0e3d"></script>
 </body></html>
