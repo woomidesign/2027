@@ -189,12 +189,12 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   container-type:size;display:grid;grid-template-columns:repeat(3,auto);
   place-content:space-between;
 }
-.owl-gallery canvas{display:block;width:min(26.5cqw,14.4cqh);height:auto;aspect-ratio:1}
+.owl-gallery canvas{display:block;width:min(21.2cqw,11.52cqh);height:auto;aspect-ratio:1}
 .project-preview{container-name:projects}
 @container projects (max-width:550px){
   .owl-media{display:block}
   .owl-gallery:not([hidden]){grid-template-columns:repeat(4,auto);aspect-ratio:1.42;margin-top:26px}
-  .owl-gallery canvas{width:18.5cqw}
+  .owl-gallery canvas{width:14.8cqw}
   .owl-gallery canvas:nth-child(n+13){display:none}
 }
 .message-demo{
@@ -629,12 +629,12 @@ if(CSS.supports("object-view-box","inset(0)")){
   chooseRecording();
   reduced.addEventListener("change",chooseRecording);
 }
-function observeDemo(video,threshold=0){
+function observeDemo(video,threshold=0,target=video){
   const observer=new IntersectionObserver(([entry])=>{
     if(!entry.isIntersecting || entry.intersectionRatio<threshold)video.pause();
     else if(!reduced.matches)video.play().catch(()=>{ /* Native controls remain available. */ });
   },{threshold});
-  observer.observe(video);
+  observer.observe(target);
 }
 observeDemo(demoVideo);
 // Wait until most of the walkthrough is visible before starting it.
@@ -650,7 +650,7 @@ function placeWafer(){
 }
 placeWafer();
 compactPreview.addEventListener("change",placeWafer);
-observeDemo(owlMedia.querySelector("video"));
+observeDemo(owlMedia.querySelector("video"),0,owlMedia);
 
 /* Scroll storyboard, reversible over one viewport
  *   0%   Full painting, moving net and leaves
@@ -1016,5 +1016,5 @@ canvas.addEventListener("webglcontextlost",e=>{
   e.preventDefault();renderer=null;stage.classList.remove("ready");
 });
 </script>
-<script type="module" src="./owl-grid.js"></script>
+<script type="module" src="./owl-grid.js?v=c84f8017"></script>
 </body></html>

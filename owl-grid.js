@@ -1,7 +1,16 @@
 const gallery=document.querySelector(".owl-gallery");
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
 const order=[0,42,59,56,29,19,38,3,46,41,13,6,22,64,35,44,34,18,10,17,27,60,51,55,4,28,24,26,39,5,61,12,32,43,33,49,16,52,21,57,9,45,11,23,53,14,58,7,37,2,30,54,25,48,20,40,1,62,8,36,47,31,63,15,50];
-const cycle=2020, change=910;
+const video=document.querySelector(".wafer-demo");
+// The four color sweeps in the square crop, in seconds from the first video frame.
+const beats=[
+  {at:1.20, color:"#ABF0E3", phase:(x,y)=>.42*x+.58*(1-y)},
+  {at:3.81, color:"#FFDC24", phase:(x,y)=>.42*x+.58*y},
+  {at:6.25, color:"#4DCD80", phase:(x,y)=>Math.min(1,Math.hypot(x-.45,y-.4)/.77)},
+  {at:9.17, color:"#FFDC24", phase:(x,y)=>.42*(1-x)+.58*y}
+];
+const duration=.88, separation=.88, sweep=.25;
+const halfWindow=(duration+separation+sweep)/2;
 const ease=t=>t*t*t*(10+t*(-15+6*t));
 const clamp=t=>Math.max(0,Math.min(1,t));
 const mix=(x,y,t)=>x+(y-x)*t;
@@ -24,101 +33,107 @@ function pathBetween(a,b,t){
   p.closePath();
   return p;
 }
-function shade(a,b,t){
-  return 'rgb('+a.map((v,i)=>Math.round(mix(v,b[i],t))).join(',')+')';
+// A checker wipe inside the changing silhouette. Pair the two tile passes
+// with the grid's own alternating cells and the direction of the color wave.
+function checker(ctx,p,beat){
+  const n=8, size=ctx.canvas.width, step=size/n;
+  ctx.save();
+  ctx.resetTransform();
+  ctx.globalCompositeOperation="source-atop";
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const alt=(x+y)&1;
+    const d=.14*beat.phase(x/(n-1),y/(n-1))+.075*alt;
+    const k=ease(clamp((p-d)/.15))*(1-ease(clamp((p-.635-d)/.15)));
+    if(!k)continue;
+    const gap=(1-k)/2, x0=Math.round((x+gap)*step), y0=Math.round((y+gap)*step);
+    const w=Math.round((x+1-gap)*step)-x0,h=Math.round((y+1-gap)*step)-y0;
+    ctx.fillStyle=alt?beat.color:"#1D1C12";
+    ctx.fillRect(x0,y0,w,h);
+    if(alt && k>.2){
+      ctx.fillStyle="#1D1C12";
+      ctx.beginPath();
+      ctx.arc(x0+w/2,y0+h/2,step*k*.118,0,Math.PI*2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
 }
-function paint(ctx,from,to,progress){
-  const t=ease(progress);
-  const size=ctx.canvas.width;
-  ctx.setTransform(size/120,0,0,size/120,0,0);
-  ctx.clearRect(0,0,120,120);
-  const get=i=>shade(from.colors[i],to.colors[i],t);
-  const head=pathBetween(from.head,to.head,t);
-  ctx.strokeStyle=ctx.fillStyle=get(0);
-  ctx.lineWidth=3.4;
-  ctx.lineJoin="miter";
-  ctx.stroke(head);ctx.fill(head);
 
-  // Recede into the silhouette as it reshapes, then reveal the next print.
-  const print=t<.5?from:to;
+function paint(ctx,from,to,p,beat){
+  const scale=ctx.canvas.width/120;
+  ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.clearRect(0,0,120,120);
+  const owl=p<.5?from:to;
+  const [shell,print,face,ink,iris,bill]=owl.c;
+  const t=ease(p);
+  const head=pathBetween(from.head,to.head,t);
+  const mask=pathBetween(from.mask,to.mask,t);
+  const beak=pathBetween(from.beak,to.beak,t);
+  ctx.strokeStyle=ctx.fillStyle=shell;
+  ctx.lineWidth=3.4;ctx.lineJoin="miter";
+  ctx.stroke(head);ctx.fill(head);
   ctx.save();
   ctx.clip(head);
-  ctx.globalAlpha=Math.abs(1-2*t);
-  ctx.fillStyle=print.c[1];
-  ctx.fill(print.pattern);
+  ctx.fillStyle=print;ctx.fill(owl.pattern);
   ctx.restore();
 
-  const mask=pathBetween(from.mask,to.mask,t);
-  const ink=get(3);
-  const reverse=(from.c[3]==="#1D1C12")!==(to.c[3]==="#1D1C12");
-  const open=reverse?ease(clamp((Math.abs(progress-.5)-.022)*5.8)):1;
-  const face=get(2);
-  ctx.strokeStyle=ink;
-  ctx.lineJoin=print.m>=5?"round":"miter";
-  ctx.lineWidth=5;
+  ctx.strokeStyle=ink;ctx.lineJoin=owl.m>=5?"round":"miter";ctx.lineWidth=5;
   ctx.stroke(mask);ctx.fillStyle=face;ctx.fill(mask);
-  if(open<1){
-    ctx.globalAlpha=.44*(1-open);
-    ctx.fillStyle="#ABF0E3";ctx.fill(mask);
-    ctx.globalAlpha=1;
-  }
-  const iris=get(4);
-  // Close briefly when the face changes from light to dark or back.
   for(const x of [35,85]){
-    ctx.save();
-    ctx.translate(x,53);
-    ctx.save();
-    ctx.globalAlpha=clamp(open*3);
-    ctx.scale(1,Math.max(.06,open));
+    ctx.save();ctx.translate(x,53);
     for(const radius of [13,10,6]){
       ctx.fillStyle=radius===10?iris:ink;
       ctx.beginPath();ctx.arc(0,0,radius,0,2*Math.PI);ctx.fill();
     }
     ctx.translate(-12,-14);ctx.fill(lid);
     ctx.restore();
-    if(open<.65){
-      ctx.globalAlpha=1-ease(open/.65);
-      ctx.lineCap="round";ctx.lineWidth=3.6;ctx.strokeStyle="#1D1C12";
-      ctx.beginPath();ctx.moveTo(-10,1.3);ctx.quadraticCurveTo(0,-5.5,10,1.3);ctx.stroke();
-    }
-    ctx.restore();
   }
-  const bill=pathBetween(from.beak,to.beak,t);
-  ctx.lineJoin="round";
-  ctx.lineWidth=4;ctx.strokeStyle="#1D1C12";ctx.stroke(bill);
-  ctx.fillStyle=get(5);ctx.fill(bill);
+  ctx.lineJoin="round";ctx.lineWidth=4;ctx.strokeStyle="#1D1C12";
+  ctx.stroke(beak);ctx.fillStyle=bill;ctx.fill(beak);
+  if(p>0 && p<1)checker(ctx,p,beat);
 }
 
-let designs,visible=false,started=0,elapsed=0,raf,timer,lastSlot=-1;
-function draw(ms){
-  const slot=Math.floor(ms/cycle), within=ms%cycle;
-  const wait=cycle-change;
-  if(within<wait&&lastSlot===slot)return;
+let designs,visible=false,raf,lastSlot=-1,loops=0,lastTime=0;
+function draw(seconds){
+  const next=beats.findIndex(b=>seconds<b.at+halfWindow);
+  const slot=loops*beats.length+(next<0?beats.length:next);
+  const beat=beats[next];
+  const waiting=!beat || seconds<beat.at-halfWindow;
+  if(waiting && lastSlot===slot)return;
+  const cols=cells[12].canvas.offsetWidth?3:4;
+  const rows=cols===3?5:3;
   const id=i=>designs[order[(slot*15+i)%order.length]];
-  for(let i=0;i<cells.length;i++){
-    if(!cells[i].canvas.offsetWidth)continue;
-    const delay=(i%3)*18+Math.floor(i/3)*16;
-    paint(cells[i],id(i),id(i+15),clamp((within-wait-delay)/(change-100)));
+  for(let i=0;i<cols*rows;i++){
+    const x=i%cols,y=Math.floor(i/cols);
+    const side=(x+y)&1;
+    let p=0;
+    if(!waiting){
+      const rank=beat.phase(x/(cols-1),y/(rows-1));
+      const start=beat.at-halfWindow+separation*side+sweep*rank;
+      p=clamp((seconds-start)/duration);
+    }
+    paint(cells[i],id(i),id(i+15),p,beat);
   }
   lastSlot=slot;
 }
-function tick(now){
-  const ms=elapsed+Math.max(0,now-started);
-  draw(ms);
-  const until=cycle-change-ms%cycle;
-  if(until>18)timer=setTimeout(()=>{raf=requestAnimationFrame(tick)},until-8);
-  else raf=requestAnimationFrame(tick);
+
+function tick(){
+  const time=video.currentTime;
+  // Advance four designs per cell each time the adjacent 10.8 s loop wraps.
+  if(lastTime>10 && time<1)loops=(loops+1)%13;
+  lastTime=time;
+  draw(time);
+  if(!video.paused)raf=requestAnimationFrame(tick);
 }
 function update(){
-  cancelAnimationFrame(raf);clearTimeout(timer);
-  const now=performance.now();
-  if(started){elapsed+=now-started;started=0}
-  if(!visible||document.hidden||!designs)return;
+  cancelAnimationFrame(raf);
+  if(!visible || document.hidden || !designs)return;
   lastSlot=-1;
-  if(reducedMotion.matches){elapsed=0;draw(0);return}
-  started=now;
-  tick(now);
+  if(reducedMotion.matches){draw(0);return}
+  tick();
 }
+video.addEventListener("playing",update);
+video.addEventListener("seeked",update);
 function resize(){
   if(!gallery.offsetWidth)return;
   const size=Math.ceil(cells[0].canvas.getBoundingClientRect().width*Math.max(2,devicePixelRatio));
@@ -134,8 +149,7 @@ async function prepare(){
   for(const shape of [...heads,...masks,...beaks])shape.path=new Path2D(shape.d);
   designs=items.map((owl,i)=>({
     ...owl, head:heads[owl.h], mask:masks[owl.m], beak:beaks[owl.b],
-    pattern:new Path2D(patterns[i]),
-    colors:owl.c.map(hex=>hex.match(/[0-9a-f]{2}/gi).map(pair=>parseInt(pair,16)))
+    pattern:new Path2D(patterns[i])
   }));
   resize();
 }
