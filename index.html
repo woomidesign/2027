@@ -77,11 +77,11 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   margin:6px 0 0;text-wrap:balance;
   font-size:14px;line-height:1.5;color:#686868;
 }
-.preview-desktop{
+.preview-desktop,.wafer-artwork{
   display:flex;align-items:center;justify-content:center;
-  aspect-ratio:var(--backdrop-ratio);padding:3%;
-  margin:40px 0 var(--media-gap);border-radius:24px;
+  aspect-ratio:var(--backdrop-ratio);padding:3%;border-radius:24px;
 }
+.preview-desktop{margin:40px 0 var(--media-gap)}
 .screen-switch + .preview-desktop{margin-top:0}
 .preview-screens{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:min(32px,2.6%);
@@ -182,10 +182,10 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   gap:var(--media-gap,16px) min(3.4%,36px);margin:40px 0 var(--media-gap);
 }
 .wafer-artwork{
-  grid-column:1 / -1;width:100%;aspect-ratio:var(--backdrop-ratio);
-  overflow:hidden;border-radius:24px;
+  grid-column:1 / -1;width:100%;position:relative;isolation:isolate;overflow:hidden;
 }
 .wafer-artwork img{
+  position:absolute;inset:0;z-index:-1;pointer-events:none;
   display:block;width:100%;height:100%;object-fit:cover;transform:scale(2);
 }
 .wafer-demo{
@@ -286,8 +286,10 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 @media (max-width:520px){
   .portfolio-grid{--project-width:100%}
   .project-preview{display:none}
-  .projects .owl-media{margin:16px 0 0}
+  /* Keep the player controls above the full-row project button. */
+  .projects .owl-media{margin:16px 0 0;position:relative;z-index:2}
   .projects .wafer-demo,.projects .wafer-artwork{border-radius:var(--project-radius)}
+  .projects .onboarding-demo:not(:fullscreen){border-radius:8px}
   .projects td:has([aria-pressed="false"]) .owl-media{display:none}
   .profile{grid-column:1 / span 4}
 }
@@ -552,8 +554,10 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
                  aria-label="Waves of color move through a microchip pattern made of black symbols on colored squares."></video>
           <div class="owl-gallery" role="img" aria-label="An animated grid of owls with different silhouettes, masks, beaks and patterns."></div>
           <div class="wafer-artwork">
-            <img src="./Wafer.png" width="3840" height="2880" loading="lazy"
-                 alt="Wafer artwork with a grid of black symbols on green, turquoise and yellow tiles.">
+            <img src="./Wafer.png" width="3840" height="2880" loading="lazy" alt="">
+            <video class="preview-demo onboarding-demo" src="./onboarding.mp4" poster="./onboarding-poster.webp"
+                   width="3452" height="1986" muted loop playsinline controls preload="none"
+                   aria-label="Owl onboarding: name, hatch and customize an Owl, choose a role and start a chat."></video>
           </div>
         </div>
       </div>
@@ -667,7 +671,8 @@ function placeWafer(){
 }
 placeWafer();
 compactPreview.addEventListener("change",placeWafer);
-observeDemo(owlMedia.querySelector("video"));
+observeDemo(owlMedia.querySelector(".wafer-demo"));
+observeDemo(owlMedia.querySelector(".onboarding-demo"),.55);
 
 /* Scroll storyboard, reversible over one viewport
  *   0%   Full painting, moving net and leaves
