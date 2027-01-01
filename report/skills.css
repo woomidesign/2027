@@ -4,7 +4,6 @@
 }
 *{box-sizing:border-box}
 ::selection{background:#ddd;color:#111}
-.bar,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 button,select{
   display:inline-flex;align-items:center;justify-content:center;
   font:inherit;color:inherit;background:white;border:1px solid transparent;
@@ -13,7 +12,7 @@ button,select{
 button:hover,select:hover{background:#f7f7f7}
 :focus-visible{outline:2px solid #555;outline-offset:2px}
 button[aria-pressed="true"]{background:#ededed;color:var(--ink);font-weight:500}
-.grid{display:grid;grid-template-columns:300px 1fr;align-items:start;gap:32px;margin-bottom:32px}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:32px;margin-bottom:16px}
 aside,section,details{border:1px solid var(--line);border-radius:12px;background:white;overflow:hidden;min-width:0}
 aside{padding:12px}
 aside b{display:block;margin:6px 10px 14px;font-weight:600}
@@ -23,6 +22,7 @@ aside small{font-size:13px;color:var(--muted);display:block;margin-top:2px;font-
 aside strong{flex:none;width:40px;font-size:21px;text-align:center;color:#525252}
 aside p{margin:18px 10px 0;color:var(--muted)}
 .bar{
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;
   padding:12px 20px;border-bottom:1px solid var(--line);justify-content:space-between;
   font-size:13px;color:var(--muted);background:#fafafa;
 }
@@ -45,13 +45,11 @@ th{font-weight:500;border-color:#aaa}
 summary{padding:20px 24px;cursor:pointer;font-weight:600}
 summary:focus-visible{outline-offset:-3px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 monospace;margin:0;padding:24px;background:#f6f6f6}
-footer{margin-top:40px;padding:20px 0;justify-content:space-between;border-top:1px solid #dedede;color:#666;font-size:13px}
-footer button{font-size:14px}
 @media (prefers-reduced-motion:no-preference){
   button,select{transition:background .15s}
 }
 @container skills (max-width:850px){
-  .grid{grid-template-columns:1fr;gap:16px;margin-bottom:16px}
+  .grid{grid-template-columns:1fr;gap:16px}
   .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
   aside button{gap:5px;font-size:13px}
   aside strong{width:28px}

@@ -145,7 +145,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 .report-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:16px}
 .report-switch{--segments:3;margin:0}
 .report-switch svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.skill-nav{display:none;align-items:center;gap:20px;scroll-margin-top:20px}
+.skill-nav{display:none;align-items:center;gap:20px}
 .report-switch:has([value="skills"]:checked) + .skill-nav{display:flex}
 .skill-nav button{
   border:0;background:transparent;padding:0;min-height:36px;cursor:pointer;
@@ -1178,7 +1178,7 @@ canvas.addEventListener("webglcontextlost",e=>{
 });
 </script>
 <script type="module" src="./owl-grid.js?v=71f91cc6"></script>
-<script type="module" src="./report/skills.js?v=inline-nav"></script>
+<script type="module" src="./report/skills.js?v=aligned-cards"></script>
 <script type="module">
 import { desktopReportMarkup, initDesktopReport } from "./report/desktop-report.js";
 

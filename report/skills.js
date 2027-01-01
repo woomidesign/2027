@@ -95,7 +95,7 @@ const structure = [
 const host = document.getElementById('report-skills');
 const root = host.attachShadow({mode:'open'});
 root.innerHTML = `
-  <link rel="stylesheet" href="./report/skills.css?v=inline-nav">
+  <link rel="stylesheet" href="./report/skills.css?v=aligned-cards">
   <div class="grid">
     <aside></aside>
     <section aria-label="Illustrative preview">
@@ -111,17 +111,12 @@ root.innerHTML = `
       <article aria-live="polite"></article>
     </section>
   </div>
-  <details><summary>SKILL.md</summary><pre></pre></details>
-  <footer>
-    <span>Save SKILL.md in a folder named after the skill inside ~/.codex/skills/</span>
-    <button type="button"></button>
-  </footer>`;
+  <details><summary>SKILL.md</summary><pre></pre></details>`;
 
 const nav = document.querySelector('.skill-nav');
 const aside = root.querySelector('aside');
 const example = root.querySelector('select');
 const article = root.querySelector('article');
-const next = root.querySelector('footer button');
 let system = false;
 let selected = 0;
 
@@ -163,7 +158,6 @@ function showSkill(isSystem) {
   example.selectedIndex = 0;
   nav.children[0].setAttribute('aria-pressed',String(!system));
   nav.children[1].setAttribute('aria-pressed',String(system));
-  next.textContent = system ? '← Report typography' : 'Report system →';
   root.querySelector('pre').textContent = instructions[Number(system)];
   const items = system ? marks : roles;
   aside.innerHTML = `
@@ -175,8 +169,7 @@ function showSkill(isSystem) {
           <span>${label}<small>${detail}</small></span>
         </button>`).join('')}
     </div>
-    <p>${system ? 'Choose an indicator to see a matching example. Missing data gets a gray dot.'
-               : 'Select a role to highlight it in the preview. Sizes show font size and line height in pixels.'}</p>`;
+    ${system ? '<p>Choose an indicator to see a matching example. Missing data gets a gray dot.</p>' : ''}`;
   aside.querySelectorAll('button').forEach((button,i) => {
     button.onclick = () => {
       selected = i;
@@ -190,11 +183,6 @@ function showSkill(isSystem) {
 
 nav.children[0].onclick = () => showSkill(false);
 nav.children[1].onclick = () => showSkill(true);
-next.onclick = () => {
-  showSkill(!system);
-  nav.children[Number(system)].focus({preventScroll:true});
-  nav.scrollIntoView({block:'start'});
-};
 example.onchange = () => {
   if (system) selected = -1;
   preview();
