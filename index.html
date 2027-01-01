@@ -182,8 +182,11 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   gap:var(--media-gap,16px) min(3.4%,36px);margin:40px 0 var(--media-gap);
 }
 .wafer-artwork{
-  grid-column:1 / -1;display:block;width:100%;height:auto;
-  aspect-ratio:var(--backdrop-ratio);object-fit:cover;border-radius:24px;
+  grid-column:1 / -1;width:100%;aspect-ratio:var(--backdrop-ratio);
+  overflow:hidden;border-radius:24px;
+}
+.wafer-artwork img{
+  display:block;width:100%;height:100%;object-fit:cover;transform:scale(2);
 }
 .wafer-demo{
   display:block;width:100%;height:auto;
@@ -548,8 +551,10 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
                  width="2880" height="2160" muted loop playsinline preload="none" disablepictureinpicture
                  aria-label="Waves of color move through a microchip pattern made of black symbols on colored squares."></video>
           <div class="owl-gallery" role="img" aria-label="An animated grid of owls with different silhouettes, masks, beaks and patterns."></div>
-          <img class="wafer-artwork" src="./Wafer.png" width="3840" height="2880" loading="lazy"
-               alt="Wafer artwork with a grid of black symbols on green, turquoise and yellow tiles.">
+          <div class="wafer-artwork">
+            <img src="./Wafer.png" width="3840" height="2880" loading="lazy"
+                 alt="Wafer artwork with a grid of black symbols on green, turquoise and yellow tiles.">
+          </div>
         </div>
       </div>
       <div class="preview-content" id="preview-reports" hidden>
