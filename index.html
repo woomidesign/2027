@@ -6,6 +6,7 @@
 <link rel="preload" href="./fonts/PPNeueMontreal-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&amp;display=swap">
+<link rel="stylesheet" href="./report/desktop-report.css">
 <style>
 @font-face{
   font-family:"PP Neue Montreal";font-weight:300;font-display:swap;
@@ -77,6 +78,27 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   margin:6px 0 0;text-wrap:balance;
   font-size:14px;line-height:1.5;color:#686868;
 }
+/* The report uses the prototype's desktop type and its own responsive layout. */
+@font-face{
+  font-family:Inter;font-weight:100 900;font-display:swap;
+  src:url("https://woo-mi.github.io/agent-reports-dec/prototype/assets/InterVariable.woff2") format("woff2");
+}
+@font-face{
+  font-family:Lora;font-weight:400 700;font-display:swap;
+  src:url("https://woo-mi.github.io/agent-reports-dec/prototype/assets/Lora-Variable.woff2") format("woff2");
+}
+#preview-reports{min-width:min(640px,100% - 2 * var(--side-gap))}
+#report{
+  container:report / inline-size;
+  width:min(640px,100%);margin:40px auto 64px;
+  --report-label-size:14px;--report-label-weight:600;
+}
+#report svg{display:block}
+#report :is(button,select){font-family:inherit;cursor:pointer}
+#report button:disabled{cursor:default}
+#report :is(a,button,select):focus-visible{outline:2px solid #0069e0;outline-offset:4px}
+#report :is(.dr-chart-details,.dr-how-to-read) p{color:var(--dr-color-3)}
+#report [id]{scroll-margin-top:24px}
 .preview-desktop,.wafer-artwork{
   display:flex;align-items:center;justify-content:center;
   aspect-ratio:var(--backdrop-ratio);padding:3%;border-radius:24px;
@@ -283,6 +305,15 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   .contact-icon{transition:background-color 160ms ease-out,border-color 160ms ease-out,color 160ms ease-out}
 }
 @media (max-width:980px){.profile{grid-column:1 / span 2}}
+@media (max-width:740px){
+  /* Stack the document below the projects when the split view is too narrow. */
+  .project-preview:has(#preview-reports:not([hidden])){
+    display:block;position:static;grid-column:1 / -1;border-left:0;overflow:visible;
+  }
+  #preview-reports{width:100%}
+  #preview-reports .preview-description{max-width:100%}
+  #preview-reports .preview-description br{display:none}
+}
 @media (max-width:520px){
   .portfolio-grid{--project-width:100%}
   .project-preview{display:none}
@@ -381,7 +412,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 .controls button{font:inherit;color:#fff;background:#18201980;border:1px solid #ffffff60;backdrop-filter:blur(12px);border-radius:24px;height:38px;min-width:38px;padding:0 13px;cursor:pointer;font-size:12px;display:grid;place-items:center}
 .controls button:hover{background:#182019ad}
 .controls button:focus-visible{outline:2px solid #fff;outline-offset:4px}
-svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+:where(.controls,.contact-icon) svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .hint{position:absolute;top:max(20px,env(safe-area-inset-top));left:20px;background:#18201980;border:1px solid #ffffff50;backdrop-filter:blur(12px);border-radius:20px;padding:9px 13px;font-size:12px;pointer-events:none;animation:hide 1s ease 6s forwards}
 @media (max-width:920px) and (max-height:760px) and (min-aspect-ratio:1040/844){
   .hint{top:auto;bottom:max(20px,env(safe-area-inset-bottom))}
@@ -563,7 +594,8 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
       </div>
       <div class="preview-content" id="preview-reports" hidden>
         <h2 class="preview-title">Reports LLM creates</h2>
-        <p class="preview-description">Built skills for typography and system so every analytics document stays consistent as it updates<br>automatically based on context and domain.</p>
+        <p class="preview-description">Built skills for typography and system so every analytics document stays consistent as it updates<br> automatically based on context and domain.</p>
+        <article id="report" aria-label="Customer Admin and Explorer Activity"></article>
       </div>
       <div class="preview-content" id="preview-orders" hidden>
         <h2 class="preview-title">AI orchestrator</h2>
@@ -591,6 +623,9 @@ function selectProject(button){
   }
   previewArea.hidden=!id;
   for(const panel of previews)panel.hidden=panel.id!==id;
+  if(id==="preview-reports" && matchMedia("(max-width:740px)").matches){
+    previewArea.scrollIntoView({block:"start",behavior:"instant"});
+  }
 }
 for(const button of projectButtons){
   button.addEventListener("click",()=>selectProject(button));
@@ -1039,4 +1074,23 @@ canvas.addEventListener("webglcontextlost",e=>{
 });
 </script>
 <script type="module" src="./owl-grid.js?v=71f91cc6"></script>
+<script type="module">
+import { desktopReportMarkup, initDesktopReport } from "./report/desktop-report.js";
+
+const report=document.getElementById("report");
+report.innerHTML=desktopReportMarkup();
+initDesktopReport();
+
+// Follow report links inside the preview without changing the portfolio's URL.
+report.addEventListener("click",event=>{
+  const link=event.target.closest('a[href^="#"]');
+  if(!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+  const target=report.querySelector(link.hash);
+  if(!target)return;
+  event.preventDefault();
+  target.tabIndex=-1;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+});
+</script>
 </body></html>
