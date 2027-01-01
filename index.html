@@ -145,6 +145,36 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 .report-switch{--segments:3;margin:16px 0 0}
 .report-switch svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .report-switch:not(:has([value="desktop"]:checked)) + #report{display:none}
+.report-switch:has([value="mobile"]:checked) ~ .report-phone{display:block}
+.report-phone{
+  display:none;position:relative;margin:40px auto 48px;
+  width:min(100%,clamp(324px,(100dvh - 324px) * 480 / 996,480px));
+  aspect-ratio:480 / 996;
+}
+/* Hoverify's iPhone 18 Pro Max frame has a 440 × 956 screen at (20, 20). */
+.phone-device{
+  position:absolute;inset:0 auto auto 0;width:480px;height:996px;
+  transform-origin:top left;transform:scale(var(--phone-scale,1));
+}
+.phone-device::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:url("./report/iphone-18-pro-max.webp") center / contain no-repeat;
+}
+.phone-screen{
+  position:absolute;inset:20px;overflow:hidden;border-radius:62px;background:white;
+  box-shadow:0 16px 40px rgb(0 0 0 / 14%),0 4px 10px rgb(0 0 0 / 8%);
+}
+.phone-status{
+  display:flex;align-items:center;justify-content:space-between;
+  height:62px;padding:0 37px 0 57px;
+  font:600 17px/1 -apple-system,BlinkMacSystemFont,Inter,sans-serif;
+  font-variant-numeric:tabular-nums;color:#000;user-select:none;
+}
+.phone-screen iframe{display:block;width:440px;height:864px;border:0}
+.phone-screen::after{
+  content:"";display:block;width:140px;height:5px;margin:16px auto 0;
+  border-radius:3px;background:#111;
+}
 @media (prefers-reduced-motion:no-preference){
   .screen-switch::before{transition:transform 200ms ease-in-out}
   .screen-switch label{transition:color 160ms ease-in-out}
@@ -610,15 +640,36 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
             </svg>
           </label>
           <label title="Mobile">
-            <input type="radio" name="report-view" value="mobile" aria-label="Mobile" aria-controls="report">
+            <input type="radio" name="report-view" value="mobile" aria-label="Mobile" aria-controls="report-phone">
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <rect x="5" y="1.5" width="10" height="17" rx="2"/>
               <path d="M8.5 15.5h3"/>
             </svg>
           </label>
-          <label><input type="radio" name="report-view" value="skills" aria-controls="report">Skills</label>
+          <label><input type="radio" name="report-view" value="skills" aria-controls="report report-phone">Skills</label>
         </div>
         <article id="report" aria-label="Customer Admin and Explorer Activity"></article>
+        <div class="report-phone" id="report-phone">
+          <div class="phone-device">
+            <div class="phone-screen">
+              <div class="phone-status" aria-hidden="true">
+                <span>9:41</span>
+                <svg width="79" height="16" viewBox="0 0 79 16" fill="currentColor">
+                  <rect x="0" y="9" width="3.5" height="5" rx="1"/>
+                  <rect x="5" y="6.5" width="3.5" height="7.5" rx="1"/>
+                  <rect x="10" y="4" width="3.5" height="10" rx="1"/>
+                  <rect x="15" y="1.5" width="3.5" height="12.5" rx="1"/>
+                  <path d="M25 5a13 13 0 0 1 18 0l-2 2a10.2 10.2 0 0 0-14 0zm3.3 3.3a8.3 8.3 0 0 1 11.4 0l-2 2a5.4 5.4 0 0 0-7.4 0zm3.3 3.3a3.5 3.5 0 0 1 4.8 0L34 14z"/>
+                  <rect x="50" y="2" width="25" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/>
+                  <rect x="51.5" y="3.5" width="22" height="9" rx="2"/>
+                  <path d="M76.5 6v4q3-2 0-4" opacity=".5"/>
+                </svg>
+              </div>
+              <iframe title="Mobile report — Customer Admin and Explorer Activity across Domains"
+                      loading="lazy" src="./report/mobile.html"></iframe>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="preview-content" id="preview-orders" hidden>
         <h2 class="preview-title">AI orchestrator</h2>
@@ -1103,6 +1154,12 @@ import { desktopReportMarkup, initDesktopReport } from "./report/desktop-report.
 const report=document.getElementById("report");
 report.innerHTML=desktopReportMarkup();
 initDesktopReport();
+
+// Keep the original 390px report layout while fitting the phone to the preview.
+const phone=document.getElementById("report-phone");
+new ResizeObserver(([entry])=>{
+  if(entry.contentRect.width)phone.style.setProperty("--phone-scale",entry.contentRect.width/480);
+}).observe(phone);
 
 // Follow report links inside the preview without changing the portfolio's URL.
 report.addEventListener("click",event=>{
