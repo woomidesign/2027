@@ -554,7 +554,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
         <tr>
           <td>
             <div class="project-heading">
-              <h3><button type="button" aria-pressed="false" aria-controls="preview-orders">AI Sales Order Entry</button></h3>
+              <h3><button type="button" aria-pressed="false" aria-controls="preview-orders" data-company="EndeavorAI">AI Sales Order Entry</button></h3>
               <time datetime="2025">2025</time>
             </div>
             <p>EndeavorAI</p>
@@ -717,6 +717,8 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 const grid=document.querySelector(".portfolio-grid");
 const projectButtons=document.querySelectorAll(".projects button");
 const previewArea=document.querySelector(".project-preview");
+const previewBar=previewArea.querySelector(".preview-bar");
+const defaultCompany=previewBar.textContent;
 const previews=previewArea.querySelectorAll(".preview-content");
 
 function selectProject(button){
@@ -726,6 +728,7 @@ function selectProject(button){
     project.setAttribute("aria-pressed",String(project===button));
   }
   previewArea.hidden=!id;
+  previewBar.textContent=button?.dataset.company || defaultCompany;
   for(const panel of previews)panel.hidden=panel.id!==id;
   if(id==="preview-reports" && matchMedia("(max-width:740px)").matches){
     previewArea.scrollIntoView({block:"start",behavior:"instant"});
