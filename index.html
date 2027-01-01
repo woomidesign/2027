@@ -142,15 +142,28 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 .screen-switch input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
 .screen-switch label:has(:checked){color:#fff}
 .screen-switch label:has(:focus-visible){outline:2px solid #257453;outline-offset:2px}
-.report-switch{--segments:3;margin:16px 0 0}
+.report-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:16px}
+.report-switch{--segments:3;margin:0}
 .report-switch svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.report-switch:not(:has([value="desktop"]:checked)) + #report{display:none}
-.report-switch:has([value="mobile"]:checked) ~ .report-phone{display:block}
+.skill-nav{display:none;align-items:center;gap:20px;scroll-margin-top:20px}
+.report-switch:has([value="skills"]:checked) + .skill-nav{display:flex}
+.skill-nav button{
+  border:0;background:transparent;padding:0;min-height:36px;cursor:pointer;
+  color:#696969;font:400 14px/20px Inter,system-ui,sans-serif;text-align:left;
+}
+/* Reserve both labels' selected widths so the row stays put on selection. */
+.skill-nav button:first-child{min-width:5.8em}
+.skill-nav button:last-child{min-width:7em}
+.skill-nav button:hover,.skill-nav button[aria-pressed="true"]{color:#161616}
+.skill-nav button[aria-pressed="true"]{font-weight:500}
+.skill-nav button:focus-visible{outline:2px solid #257453;outline-offset:2px}
+.report-controls:not(:has([value="desktop"]:checked)) + #report{display:none}
+.report-controls:has([value="mobile"]:checked) ~ .report-phone{display:block}
 .report-skills{
   display:none;container:skills / inline-size;
   width:min(100%,1120px);margin:40px auto 48px;
 }
-.report-switch:has([value="skills"]:checked) ~ .report-skills{display:block}
+.report-controls:has([value="skills"]:checked) ~ .report-skills{display:block}
 .report-phone{
   display:none;position:relative;margin:28px auto 48px;
   width:min(100%,clamp(324px,(100dvh - 324px) * 480 / 996,480px));
@@ -636,27 +649,33 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
       <div class="preview-content" id="preview-reports" hidden>
         <h2 class="preview-title">Reports LLM creates</h2>
         <p class="preview-description">Built skills for typography and system so every analytics document stays consistent as it updates<br> automatically based on context and domain.</p>
-        <div class="screen-switch report-switch" role="radiogroup" aria-label="Report view">
-          <label title="Desktop">
-            <input type="radio" name="report-view" value="desktop" aria-label="Desktop" aria-controls="report" checked>
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <rect x="2" y="3" width="16" height="11" rx="2"/>
-              <path d="M10 14v3M6.5 17h7"/>
-            </svg>
-          </label>
-          <label title="Mobile">
-            <input type="radio" name="report-view" value="mobile" aria-label="Mobile" aria-controls="report-phone">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <rect x="5" y="1.5" width="10" height="17" rx="2"/>
-              <path d="M8.5 15.5h3"/>
-            </svg>
-          </label>
-          <label title="Skills">
-            <input type="radio" name="report-view" value="skills" aria-label="Skills" aria-controls="report-skills">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M5.5 6 1.5 10l4 4M12 3 8 17M14.5 6l4 4-4 4"/>
-            </svg>
-          </label>
+        <div class="report-controls">
+          <div class="screen-switch report-switch" role="radiogroup" aria-label="Report view">
+            <label title="Desktop">
+              <input type="radio" name="report-view" value="desktop" aria-label="Desktop" aria-controls="report" checked>
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <rect x="2" y="3" width="16" height="11" rx="2"/>
+                <path d="M10 14v3M6.5 17h7"/>
+              </svg>
+            </label>
+            <label title="Mobile">
+              <input type="radio" name="report-view" value="mobile" aria-label="Mobile" aria-controls="report-phone">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <rect x="5" y="1.5" width="10" height="17" rx="2"/>
+                <path d="M8.5 15.5h3"/>
+              </svg>
+            </label>
+            <label title="Skills">
+              <input type="radio" name="report-view" value="skills" aria-label="Skills" aria-controls="report-skills">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M5.5 6 1.5 10l4 4M12 3 8 17M14.5 6l4 4-4 4"/>
+              </svg>
+            </label>
+          </div>
+          <nav class="skill-nav" aria-label="Report skills">
+            <button type="button" aria-controls="report-skills">Typography</button>
+            <button type="button" aria-controls="report-skills">Report system</button>
+          </nav>
         </div>
         <article id="report" aria-label="Customer Admin and Explorer Activity"></article>
         <div class="report-phone" id="report-phone">
@@ -1159,7 +1178,7 @@ canvas.addEventListener("webglcontextlost",e=>{
 });
 </script>
 <script type="module" src="./owl-grid.js?v=71f91cc6"></script>
-<script type="module" src="./report/skills.js"></script>
+<script type="module" src="./report/skills.js?v=inline-nav"></script>
 <script type="module">
 import { desktopReportMarkup, initDesktopReport } from "./report/desktop-report.js";
 

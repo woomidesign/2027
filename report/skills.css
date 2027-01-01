@@ -4,8 +4,7 @@
 }
 *{box-sizing:border-box}
 ::selection{background:#ddd;color:#111}
-nav,.bar,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-nav{gap:4px;scroll-margin-top:20px}
+.bar,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 button,select{
   display:inline-flex;align-items:center;justify-content:center;
   font:inherit;color:inherit;background:white;border:1px solid transparent;
@@ -13,9 +12,8 @@ button,select{
 }
 button:hover,select:hover{background:#f7f7f7}
 :focus-visible{outline:2px solid #555;outline-offset:2px}
-nav button{color:var(--muted)}
 button[aria-pressed="true"]{background:#ededed;color:var(--ink);font-weight:500}
-.grid{display:grid;grid-template-columns:300px 1fr;align-items:start;gap:32px;margin:20px 0 32px}
+.grid{display:grid;grid-template-columns:300px 1fr;align-items:start;gap:32px;margin-bottom:32px}
 aside,section,details{border:1px solid var(--line);border-radius:12px;background:white;overflow:hidden;min-width:0}
 aside{padding:12px}
 aside b{display:block;margin:6px 10px 14px;font-weight:600}
@@ -64,8 +62,6 @@ footer button{font-size:14px}
   article h3{font-size:24px;line-height:29px}
 }
 @container skills (max-width:410px){
-  nav{gap:2px}
-  nav button{padding:0 6px;font-size:13px}
   aside{padding:8px}
   aside button{padding:8px 2px;gap:3px}
   .bar select{font-size:13px}

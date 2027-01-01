@@ -95,11 +95,7 @@ const structure = [
 const host = document.getElementById('report-skills');
 const root = host.attachShadow({mode:'open'});
 root.innerHTML = `
-  <link rel="stylesheet" href="./report/skills.css">
-  <nav aria-label="Report skills">
-    <button type="button">01 Typography</button>
-    <button type="button">02 Report system</button>
-  </nav>
+  <link rel="stylesheet" href="./report/skills.css?v=inline-nav">
   <div class="grid">
     <aside></aside>
     <section aria-label="Illustrative preview">
@@ -121,7 +117,7 @@ root.innerHTML = `
     <button type="button"></button>
   </footer>`;
 
-const nav = root.querySelector('nav');
+const nav = document.querySelector('.skill-nav');
 const aside = root.querySelector('aside');
 const example = root.querySelector('select');
 const article = root.querySelector('article');
