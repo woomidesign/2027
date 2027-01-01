@@ -146,6 +146,11 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 .report-switch svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .report-switch:not(:has([value="desktop"]:checked)) + #report{display:none}
 .report-switch:has([value="mobile"]:checked) ~ .report-phone{display:block}
+.report-skills{
+  display:none;container:skills / inline-size;
+  width:min(100%,1120px);margin:40px auto 48px;
+}
+.report-switch:has([value="skills"]:checked) ~ .report-skills{display:block}
 .report-phone{
   display:none;position:relative;margin:28px auto 48px;
   width:min(100%,clamp(324px,(100dvh - 324px) * 480 / 996,480px));
@@ -646,7 +651,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
               <path d="M8.5 15.5h3"/>
             </svg>
           </label>
-          <label><input type="radio" name="report-view" value="skills" aria-controls="report report-phone">Skills</label>
+          <label><input type="radio" name="report-view" value="skills" aria-controls="report-skills">Skills</label>
         </div>
         <article id="report" aria-label="Customer Admin and Explorer Activity"></article>
         <div class="report-phone" id="report-phone">
@@ -670,6 +675,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
             </div>
           </div>
         </div>
+        <div id="report-skills" class="report-skills"></div>
       </div>
       <div class="preview-content" id="preview-orders" hidden>
         <h2 class="preview-title">AI orchestrator</h2>
@@ -1148,6 +1154,7 @@ canvas.addEventListener("webglcontextlost",e=>{
 });
 </script>
 <script type="module" src="./owl-grid.js?v=71f91cc6"></script>
+<script type="module" src="./report/skills.js"></script>
 <script type="module">
 import { desktopReportMarkup, initDesktopReport } from "./report/desktop-report.js";
 
