@@ -31,6 +31,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 .transition .aperture,.transition .portfolio-grid{position:fixed}
 .portfolio-grid{
   --gutter:32px;
+  --backdrop-ratio:1.66388;
   --project-radius:12px;
   --project-width:calc(390px - 2 * var(--gutter));
   --left-inset:max(var(--gutter),env(safe-area-inset-left));
@@ -56,7 +57,6 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 }
 .preview-content{
   --side-gap:min(3cqi,32px);
-  --backdrop-ratio:1.66388;
   --media-gap:32px;
   width:calc(100% - 2 * var(--side-gap));
   /* Reserve room for the heading, description and bottom margin. */
@@ -179,7 +179,11 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 .owl-media{
   container:owl-pair / inline-size;
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  column-gap:min(3.4%,36px);margin:40px 0 var(--media-gap);
+  gap:var(--media-gap,16px) min(3.4%,36px);margin:40px 0 var(--media-gap);
+}
+.wafer-artwork{
+  grid-column:1 / -1;display:block;width:100%;height:auto;
+  aspect-ratio:var(--backdrop-ratio);object-fit:cover;border-radius:24px;
 }
 .wafer-demo{
   display:block;width:100%;height:auto;
@@ -280,7 +284,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   .portfolio-grid{--project-width:100%}
   .project-preview{display:none}
   .projects .owl-media{margin:16px 0 0}
-  .projects .wafer-demo{border-radius:var(--project-radius)}
+  .projects .wafer-demo,.projects .wafer-artwork{border-radius:var(--project-radius)}
   .projects td:has([aria-pressed="false"]) .owl-media{display:none}
   .profile{grid-column:1 / span 4}
 }
@@ -544,6 +548,8 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
                  width="2880" height="2160" muted loop playsinline preload="none" disablepictureinpicture
                  aria-label="Waves of color move through a microchip pattern made of black symbols on colored squares."></video>
           <div class="owl-gallery" role="img" aria-label="An animated grid of owls with different silhouettes, masks, beaks and patterns."></div>
+          <img class="wafer-artwork" src="./Wafer.png" width="3840" height="2880" loading="lazy"
+               alt="Wafer artwork with a grid of black symbols on green, turquoise and yellow tiles.">
         </div>
       </div>
       <div class="preview-content" id="preview-reports" hidden>
@@ -570,6 +576,7 @@ const previews=previewArea.querySelectorAll(".preview-content");
 
 function selectProject(button){
   const id=button?.getAttribute("aria-controls");
+  if(button && button.getAttribute("aria-pressed")!=="true")previewArea.scrollTop=0;
   for(const project of projectButtons){
     project.setAttribute("aria-pressed",String(project===button));
   }
@@ -634,18 +641,18 @@ if(CSS.supports("object-view-box","inset(0)")){
   chooseRecording();
   reduced.addEventListener("change",chooseRecording);
 }
-function observeDemo(video,threshold=0,target=video){
+function observeDemo(video,threshold=0){
   const observer=new IntersectionObserver(([entry])=>{
     if(!entry.isIntersecting || entry.intersectionRatio<threshold)video.pause();
     else if(!reduced.matches)video.play().catch(()=>{ /* Native controls remain available. */ });
   },{threshold});
-  observer.observe(target);
+  observer.observe(video);
 }
 observeDemo(demoVideo);
 // Wait until most of the walkthrough is visible before starting it.
 observeDemo(document.querySelector(".goal-demo"),.55);
 
-// On phones the side panel is hidden. Keep the same video in the active project row.
+// On phones the side panel is hidden. Keep the Owls media in the active project row.
 const owlMedia=document.querySelector(".owl-media");
 const personaRow=document.querySelector('[aria-controls="preview-persona"]').closest("td");
 const compactPreview=matchMedia("(max-width:520px)");
@@ -655,7 +662,7 @@ function placeWafer(){
 }
 placeWafer();
 compactPreview.addEventListener("change",placeWafer);
-observeDemo(owlMedia.querySelector("video"),0,owlMedia);
+observeDemo(owlMedia.querySelector("video"));
 
 /* Scroll storyboard, reversible over one viewport
  *   0%   Full painting, moving net and leaves
