@@ -127,19 +127,24 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   visibility:hidden;opacity:0;pointer-events:none;
 }
 .screen-switch{
-  position:relative;display:grid;grid-template-columns:1fr 1fr;
-  width:min(152px,100%);height:44px;padding:4px;margin:12px auto var(--media-gap);
+  --segments:2;
+  position:relative;display:grid;grid-template-columns:repeat(var(--segments),1fr);
+  width:min(8px + 72px * var(--segments),100%);height:44px;padding:4px;margin:12px auto var(--media-gap);
   border-radius:24px;background:#e8e8ed;font-size:14px;color:#1d1d1f;
 }
 .screen-switch::before{
-  content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);
+  content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px) / var(--segments));
   border-radius:20px;background:#1d1d1f;
 }
-.screen-switch:has(#reply-view:checked)::before{transform:translateX(100%)}
+.screen-switch:has(label:nth-child(2) :checked)::before{transform:translateX(100%)}
+.screen-switch:has(label:nth-child(3) :checked)::before{transform:translateX(200%)}
 .screen-switch label{position:relative;display:grid;place-items:center;border-radius:20px}
 .screen-switch input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
 .screen-switch label:has(:checked){color:#fff}
 .screen-switch label:has(:focus-visible){outline:2px solid #257453;outline-offset:2px}
+.report-switch{--segments:3;margin:16px 0 0}
+.report-switch svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.report-switch:not(:has([value="desktop"]:checked)) + #report{display:none}
 @media (prefers-reduced-motion:no-preference){
   .screen-switch::before{transition:transform 200ms ease-in-out}
   .screen-switch label{transition:color 160ms ease-in-out}
@@ -309,6 +314,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   /* Stack the document below the projects when the split view is too narrow. */
   .project-preview:has(#preview-reports:not([hidden])){
     display:block;position:static;grid-column:1 / -1;border-left:0;overflow:visible;
+    min-height:100dvh;
   }
   #preview-reports{width:100%}
   #preview-reports .preview-description{max-width:100%}
@@ -595,6 +601,23 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
       <div class="preview-content" id="preview-reports" hidden>
         <h2 class="preview-title">Reports LLM creates</h2>
         <p class="preview-description">Built skills for typography and system so every analytics document stays consistent as it updates<br> automatically based on context and domain.</p>
+        <div class="screen-switch report-switch" role="radiogroup" aria-label="Report view">
+          <label title="Desktop">
+            <input type="radio" name="report-view" value="desktop" aria-label="Desktop" aria-controls="report" checked>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="2" y="3" width="16" height="11" rx="2"/>
+              <path d="M10 14v3M6.5 17h7"/>
+            </svg>
+          </label>
+          <label title="Mobile">
+            <input type="radio" name="report-view" value="mobile" aria-label="Mobile" aria-controls="report">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="5" y="1.5" width="10" height="17" rx="2"/>
+              <path d="M8.5 15.5h3"/>
+            </svg>
+          </label>
+          <label><input type="radio" name="report-view" value="skills" aria-controls="report">Skills</label>
+        </div>
         <article id="report" aria-label="Customer Admin and Explorer Activity"></article>
       </div>
       <div class="preview-content" id="preview-orders" hidden>
