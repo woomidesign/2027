@@ -359,13 +359,13 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 }
 @media (max-width:980px){.profile{grid-column:1 / span 2}}
 @media (max-width:740px){
-  /* Stack the document below the projects when the split view is too narrow. */
-  .project-preview:has(#preview-reports:not([hidden])){
+  /* Stack these previews below the projects when the split view is too narrow. */
+  .project-preview:has(:is(#preview-reports,#preview-shopping):not([hidden])){
     display:block;position:static;grid-column:1 / -1;border-left:0;overflow:visible;
-    min-height:100dvh;
   }
-  #preview-reports{width:100%}
-  #preview-reports .preview-description{max-width:100%}
+  .project-preview:has(#preview-reports:not([hidden])){min-height:100dvh}
+  #preview-reports,#preview-shopping{width:100%}
+  :is(#preview-reports,#preview-shopping) .preview-description{max-width:100%}
   #preview-reports .preview-description br{display:none}
 }
 @media (max-width:520px){
@@ -707,7 +707,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
       </div>
       <div class="preview-content" id="preview-shopping" hidden>
         <h2 class="preview-title">Personalized product search</h2>
-        <p class="preview-description">Owl proactively works toward users' business goals across the entire product, and hands back finished reports and apps.</p>
+        <p class="preview-description">As the only intern on the gen AI team, I designed personalization that anticipates user journeys before, during, and after a search. I used click-through rate data and gen AI to help users find relevant items faster and more effortlessly.</p>
       </div>
     </div>
   </div>
@@ -730,7 +730,7 @@ function selectProject(button){
   previewArea.hidden=!id;
   previewBar.textContent=button?.dataset.company || defaultCompany;
   for(const panel of previews)panel.hidden=panel.id!==id;
-  if(id==="preview-reports" && matchMedia("(max-width:740px)").matches){
+  if((id==="preview-reports" || id==="preview-shopping") && matchMedia("(max-width:740px)").matches){
     previewArea.scrollIntoView({block:"start",behavior:"instant"});
   }
 }
