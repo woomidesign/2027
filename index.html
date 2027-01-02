@@ -23,14 +23,15 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;background:#fff}
-html{scroll-snap-type:y mandatory;scrollbar-width:none}
-html::-webkit-scrollbar{display:none}
+html{overflow:hidden}
 body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:white}
-.screen{position:relative;height:100vh;height:100dvh;scroll-snap-align:start}
+/* The painting and projects share one viewport. Only the project panes scroll. */
+.screen{position:fixed;inset:0}
+#painting{z-index:1;pointer-events:none}
+#painting:target{pointer-events:auto}
 .aperture,.surface,.portfolio-grid{position:absolute;inset:0}
 .aperture{z-index:1;overflow:hidden;background:white;isolation:isolate}
 .surface{transform-origin:0 0}
-.transition .aperture,.transition .portfolio-grid{position:fixed}
 .portfolio-grid{
   --gutter:32px;
   --backdrop-ratio:1.66388;
@@ -48,9 +49,8 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 .project-preview{
   container-type:inline-size;
   overflow-y:auto;
-  position:absolute;inset:0 0 0 var(--panel-edge);background:#fff;border-left:1px solid #ece7e3;
+  position:fixed;inset:0 0 0 var(--panel-edge);background:#fff;border-left:1px solid #ece7e3;
 }
-.transition .project-preview{position:fixed}
 /* Keep the preview video paused while the painting covers the project list. */
 .portfolio-grid[inert] .project-preview{display:none}
 .preview-bar{
@@ -389,8 +389,6 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   .projects td:has([aria-pressed="false"]) .owl-media{display:none}
   .profile{grid-column:1 / span 4}
 }
-@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-@media (prefers-reduced-motion:reduce){html{scroll-snap-type:none}}
 .stage{
   --drop:80px;
   --scale:.80;
@@ -474,9 +472,9 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 .stage.fit img{object-fit:contain;transform:none!important}
 .stage.ready.fit img{visibility:hidden}
 .controls{position:absolute;z-index:2;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:flex;gap:8px}
-.controls button{font:inherit;color:#fff;background:#18201980;border:1px solid #ffffff60;backdrop-filter:blur(12px);border-radius:24px;height:38px;min-width:38px;padding:0 13px;cursor:pointer;font-size:12px;display:grid;place-items:center}
-.controls button:hover{background:#182019ad}
-.controls button:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.controls :is(a,button){font:inherit;color:#fff;text-decoration:none;background:#18201980;border:1px solid #ffffff60;backdrop-filter:blur(12px);border-radius:24px;height:38px;min-width:38px;padding:0 13px;cursor:pointer;font-size:12px;display:grid;place-items:center}
+.controls :is(a,button):hover{background:#182019ad}
+.controls :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:4px}
 :where(.controls,.contact-icon) svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .hint{position:absolute;top:max(20px,env(safe-area-inset-top));left:20px;background:#18201980;border:1px solid #ffffff50;backdrop-filter:blur(12px);border-radius:20px;padding:9px 13px;font-size:12px;pointer-events:none;animation:hide 1s ease 6s forwards}
 @media (max-width:920px) and (max-height:760px) and (min-aspect-ratio:1040/844){
@@ -503,6 +501,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
 <div class="hint" aria-hidden="true">Leaves in the breeze</div>
 </div>
 <div class="controls">
+<a href="#portfolio">Back to projects</a>
 <button id="motion" aria-pressed="true">Pause motion</button>
 <button id="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
 </div>
@@ -763,7 +762,9 @@ for(const button of projectButtons){
 const linkedProject=new URLSearchParams(location.search).get("project");
 selectProject([...projectButtons].find(button=>button.getAttribute("aria-controls")==="preview-"+linkedProject) || projectButtons[0]);
 document.addEventListener("keydown",event=>{
-  if(event.key==="Escape"&&!previewArea.hidden)selectProject(null);
+  if(event.key!=="Escape")return;
+  if(location.hash==="#painting")location.hash="portfolio";
+  else if(!previewArea.hidden)selectProject(null);
 });
 
 const emailField=document.querySelector(".email-address");
@@ -840,7 +841,7 @@ compactPreview.addEventListener("change",placeWafer);
 observeDemo(owlMedia.querySelector(".wafer-demo"));
 observeDemo(owlMedia.querySelector(".onboarding-demo"),.55);
 
-/* Scroll storyboard, reversible over one viewport
+/* Link-driven painting transition
  *   0%   Full painting, moving net and leaves
  *  22%   The introduction has faded out
  *  65%   The rounded opening becomes a circle
@@ -853,7 +854,8 @@ const cover=document.querySelector("#painting"),aperture=cover.querySelector(".a
 const surface=cover.querySelector(".surface"),intro=cover.querySelector(".intro");
 const controls=cover.querySelector(".controls"),hint=cover.querySelector(".hint");
 const dot=grid.querySelector(".paint-dot");
-let geometry,progress=0,transitionFrame=0,previousTick=0;
+const viewTarget=()=>location.hash==="#painting"?0:1;
+let geometry,progress=viewTarget(),transitionFrame=0,previousTick=0;
 const clampUnit=v=>Math.max(0,Math.min(1,v));
 function smooth(t){t=clampUnit(t);return t*t*(3-2*t)}
 
@@ -861,7 +863,6 @@ function smooth(t){t=clampUnit(t);return t*t*(3-2*t)}
 // Keep the painting transition independent of the project list's height.
 function measureTransition(){
   const enabled=!reduced.matches && CSS.supports("clip-path","inset(0 round 5px)");
-  document.documentElement.classList.toggle("transition",enabled);
   surface.style.transform="";
   aperture.style.clipPath="";
   const target=dot.getBoundingClientRect(),r=target.width/2;
@@ -873,26 +874,22 @@ function measureTransition(){
   const sy=art.top+art.height*.075-(1-detail.y)*bgHeight;
   dot.style.backgroundSize=detail.width+"px "+bgHeight*scale+"px";
   dot.style.backgroundPosition=(r-detail.x*detail.width)+"px "+(r-detail.y*bgHeight*scale)+"px";
-  geometry={enabled,w:aperture.clientWidth,h:aperture.clientHeight,distance:cover.offsetHeight,
+  geometry={enabled,w:aperture.clientWidth,h:aperture.clientHeight,
     x:target.left+r,y:target.top+r,r,sx,sy,scale};
-  progress=enabled?scrollFraction():0;
+  if(!enabled)progress=viewTarget();
   present(progress);
 }
-function scrollFraction(){
-  const distance=Math.min(geometry.distance,document.documentElement.scrollHeight-innerHeight);
-  if(distance<=0 || scrollY<.5)return 0;
-  return scrollY>=distance-.5?1:scrollY/distance;
-}
 function present(p){
-  const {enabled,w,h,x,y,r,sx,sy,scale}=geometry;
+  const {w,h,x,y,r,sx,sy,scale}=geometry;
   const t=smooth(p),round=smooth(p/TIMING.circle);
   const atRest=p===0||p===1;
+  cover.inert=p===1;
   aperture.style.visibility=p===1?"hidden":"";
   // The moving painting is the dot until it reaches the resting position.
-  dot.style.visibility=enabled&&p<1?"hidden":"";
+  dot.style.visibility=p<1?"hidden":"";
   controls.inert=p>=TIMING.introEnd;
-  grid.inert=enabled&&p<TIMING.nameStart;
-  grid.style.opacity=enabled?smooth((p-TIMING.nameStart)/(1-TIMING.nameStart)):"";
+  grid.inert=p<TIMING.nameStart;
+  grid.style.opacity=smooth((p-TIMING.nameStart)/(1-TIMING.nameStart));
   controls.style.opacity=intro.style.opacity=1-smooth(p/TIMING.introEnd);
   hint.style.display=p>0?"none":"";
   if(atRest){
@@ -909,7 +906,7 @@ function present(p){
   surface.style.transform="translate3d("+(x-sx*scale)*t+"px,"+(y-sy*scale)*t+"px,0) scale("+(1-t+t*scale)+")";
 }
 function tickTransition(now){
-  const target=geometry.enabled?scrollFraction():0;
+  const target=viewTarget();
   const elapsed=previousTick?now-previousTick:16;
   previousTick=now;
   progress+=(target-progress)*(1-Math.exp(-elapsed/TIMING.settleMs));
@@ -917,21 +914,14 @@ function tickTransition(now){
   present(progress);
   transitionFrame=progress===target?0:requestAnimationFrame(tickTransition);
 }
-function followScroll(){
+function switchView(){
+  measureTransition();
   if(!geometry.enabled||transitionFrame)return;
   previousTick=0;
   transitionFrame=requestAnimationFrame(tickTransition);
 }
-// Start on the projects, keeping the painting one scroll above and its link intact.
-if(!location.hash || location.hash==="#portfolio"){
-  document.getElementById("portfolio").scrollIntoView({behavior:"instant",block:"start"});
-}
 measureTransition();
-addEventListener("scroll",followScroll,{passive:true});
-// On short screens the contact row can scroll with the projects.
-grid.addEventListener("scroll",()=>{
-  if(geometry.enabled)geometry.y=dot.getBoundingClientRect().top+geometry.r;
-},{passive:true});
+addEventListener("hashchange",switchView);
 addEventListener("resize",measureTransition);
 addEventListener("pageshow",measureTransition);
 // Font changes can reflow the description and move the contact row.
