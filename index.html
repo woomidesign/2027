@@ -8,7 +8,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&amp;display=swap">
 <link rel="stylesheet" href="./report/desktop-report.css">
-<link rel="stylesheet" href="./endeavor/case.css">
 <style>
 @font-face{
   font-family:"PP Neue Montreal";font-weight:300;font-display:swap;
@@ -80,6 +79,10 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   margin:6px 0 0;text-wrap:balance;
   font-size:14px;line-height:1.5;color:#686868;
 }
+/* The copied Webflow document has its own header, layout and scroll position. */
+.project-preview:has(#preview-orders:not([hidden])) .preview-bar{display:none}
+#preview-orders{width:100%;height:100%;max-width:none}
+#preview-orders iframe{display:block;width:100%;height:100%;border:0}
 /* The report uses the prototype's desktop type and its own responsive layout. */
 @font-face{
   font-family:Inter;font-weight:100 900;font-display:swap;
@@ -366,8 +369,12 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
     display:block;position:static;grid-column:1 / -1;border-left:0;overflow:visible;
   }
   .project-preview:has(#preview-reports:not([hidden])){min-height:100dvh}
-  #preview-reports,#preview-orders,#preview-shopping{width:100%}
-  :is(#preview-reports,#preview-orders,#preview-shopping) .preview-description{max-width:100%}
+  .project-preview:has(#preview-orders:not([hidden])){
+    height:100dvh;min-width:0;
+    margin-inline:calc(-1 * var(--left-inset)) calc(-1 * max(var(--gutter),env(safe-area-inset-right)));
+  }
+  #preview-reports,#preview-shopping{width:100%}
+  :is(#preview-reports,#preview-shopping) .preview-description{max-width:100%}
   #preview-reports .preview-description br{display:none}
 }
 @media (max-width:520px){
@@ -704,250 +711,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
         <div id="report-skills" class="report-skills"></div>
       </div>
       <div class="preview-content" id="preview-orders" hidden>
-        <h2 class="preview-title">AI workflows</h2>
-        <p class="preview-description">Owned the design from 0 to 1. Eased the transition from manual processes in manufacturing and supply chains.</p>
-        <article class="endeavor" aria-labelledby="ea-intro">
-          <header class="ea-cover">
-            <h3 id="ea-intro">AI-powered, automated<br>sales order entry product</h3>
-            <a class="ea-media" href="./endeavor/sales-orders.png" aria-label="Enlarge image of a purchase order alongside endeavor’s sales order dashboard"><img src="./endeavor/sales-orders.png" width="3278" height="1626" loading="lazy" decoding="async" alt="A purchase order alongside Endeavor’s sales order dashboard"></a>
-          </header>
-          <nav aria-label="EndeavorAI case study" class="ea-index">
-            <a href="#ea-overview">Overview</a>
-            <a href="#ea-design">Final design</a>
-            <a href="#ea-process">Process</a>
-            <a href="#ea-research">Research</a>
-            <a href="#ea-iteration">Iteration</a>
-            <a href="#ea-system">Design system</a>
-            <a href="#ea-learning">What I learned</a>
-          </nav>
-
-          <section id="ea-overview">
-            <header>
-              <p>Overview</p>
-              <h3>As the first and sole designer, I created a trustworthy, AI-powered data entry platform focusing on simplicity.</h3>
-            </header>
-            <p>Helped employees at manufacturing and distribution companies transition from manual, paper-based purchase orders to automated workflows. I focused on integrating AI familiarity and error-handling awareness into the product to reduce the learning curve and support their data-intensive work environment. To ensure ease of use, I designed interfaces aligned with users’ mental models.</p>
-            <dl class="ea-facts">
-              <div><dt>Role</dt><dd>Product and UX/UI design, information architecture, design system, user interviews, usability testing and website design</dd></div>
-              <div><dt>Company</dt><dd>Endeavor AI</dd><dt>Duration</dt><dd>Jan – Mar 2025</dd></div>
-              <div><dt>Collaborators</dt><dd>Front-end, back-end and ML/AI engineers, sales and marketing teams</dd></div>
-              <div><dt>Tools</dt><dd>Figma, Adobe Suite, Google Suite, Tailwind, React and Visual Studio Code</dd></div>
-            </dl>
-          </section>
-
-          <section id="ea-design">
-            <header>
-              <p>Final design</p>
-              <h3>AI-automated dashboard and sales order entry page</h3>
-            </header>
-            <p>I built the product from 0 to 1 to enable fast and accurate data confirmation based on the Usability Test insights.</p>
-            <a class="ea-media ea-laptop" href="./endeavor/order-entry.gif" aria-label="Enlarge image of animated walkthrough of the dashboard and sales order entry page"><img src="./endeavor/order-entry.gif" width="1344" height="822" loading="lazy" decoding="async" alt="Animated walkthrough of the dashboard and sales order entry page"></a>
-
-            <h4>AI match confidence</h4>
-            <dl class="ea-pair">
-              <div><dt>Problem</dt><dd>Users were overwhelmed by ambiguous matches and had to rely on memory to cross-check ERP and customer item data.</dd></div>
-              <div><dt>Solution</dt><dd>Introduced color-coded confidence levels and top match suggestions to reduce ambiguity and lighten cognitive load.</dd></div>
-            </dl>
-            <a class="ea-media ea-frame" href="./endeavor/match-confidence.gif" aria-label="Enlarge image of animated example of match certainty, suggested items and review actions"><img src="./endeavor/match-confidence.gif" width="1282" height="834" loading="lazy" decoding="async" alt="Animated example of match certainty, suggested items and review actions"></a>
-
-            <h4>Single Order Page &amp; AI Workflow Guidance</h4>
-            <dl class="ea-pair">
-              <div><dt>Problem</dt><dd>Repetitive screen transitions and unclear task boundaries caused cognitive overload and made it difficult for users to stay focused.</dd></div>
-              <div><dt>Solution</dt><dd>Unified the interface into a single page to reduce friction, and visually chunked complex tasks into guided units to help users complete their workflow efficiently.</dd></div>
-            </dl>
-            <div class="ea-views" data-views>
-              <div class="ea-switch" role="group" aria-label="Order layout">
-                <button type="button" aria-pressed="true" aria-controls="ea-excel">Excel type</button>
-                <button type="button" aria-pressed="false" aria-controls="ea-card">Card type</button>
-              </div>
-              <div id="ea-excel"><a class="ea-media ea-frame" href="./endeavor/spreadsheet-view.png" aria-label="Enlarge image of spreadsheet view of a purchase order with extracted fields and editable line items"><img src="./endeavor/spreadsheet-view.png" width="2000" height="1299" loading="lazy" decoding="async" alt="Spreadsheet view of a purchase order with extracted fields and editable line items"></a></div>
-              <div id="ea-card" hidden><a class="ea-media ea-frame" href="./endeavor/card-view.webp" aria-label="Enlarge image of card view grouping each ordered product with its suggested match and price"><img src="./endeavor/card-view.webp" width="2000" height="1299" loading="lazy" decoding="async" alt="Card view grouping each ordered product with its suggested match and price"></a></div>
-            </div>
-
-            <h4>AI order orchestration</h4>
-            <dl class="ea-pair">
-              <div><dt>Problem</dt><dd>Teams had to decide which purchase orders to process first and calculate the difference between customer and ERP prices for every item.</dd></div>
-              <div><dt>Solution</dt><dd>Grouped orders based on client-specific business logic and surfaced price discrepancies using badge indicators and contextual tooltips, reducing decision time and easing cognitive load.</dd></div>
-            </dl>
-            <a class="ea-media ea-frame" href="./endeavor/order-orchestration.gif" aria-label="Enlarge image of animated example of grouping and reviewing sales orders"><img src="./endeavor/order-orchestration.gif" width="1282" height="834" loading="lazy" decoding="async" alt="Animated example of grouping and reviewing sales orders"></a>
-
-            <h4>Error handling</h4>
-            <dl class="ea-pair">
-              <div><dt>Problem</dt><dd>Unclear error feedback leaves users unsure of the root cause, whether it's a system issue or missing data, resulting in confusion and wasted time.</dd></div>
-              <div><dt>Solution</dt><dd>Designed clear, actionable error messages that explain why the error occurred and how to fix it, enabling users to resolve issues quickly.</dd></div>
-            </dl>
-            <a class="ea-media ea-frame" href="./endeavor/error-handling.webp" aria-label="Enlarge image of sales order fields with inline validation and guidance on fixing errors"><img src="./endeavor/error-handling.webp" width="2000" height="1299" loading="lazy" decoding="async" alt="Sales order fields with inline validation and guidance on fixing errors"></a>
-          </section>
-
-          <section id="ea-process">
-            <header><p>Design process</p><h3>Established a fast-paced design iteration and execution process.</h3></header>
-            <ol class="ea-steps">
-              <li><strong>Get context</strong>Interview users and map manual and automated workflows.</li>
-              <li><strong>Ideate</strong>Sketch alternatives and make wireframes.</li>
-              <li><strong>Design</strong>Build high-fidelity prototypes.</li>
-              <li><strong>Test</strong>Compare versions in A/B tests and gather internal feedback.</li>
-              <li><strong>Iterate</strong>Refine the visual design and update the design system.</li>
-            </ol>
-            <h4>Product goal</h4>
-            <p>Create an intuitive AI-automated platform for users unfamiliar with AI, and build a flexible prototyping system that enables fast, tailored solutions for diverse client needs.</p>
-            <h4>The problem with manual matching</h4>
-            <p>Users must accurately enter Purchase Order details to create a Sales Order, but they have to rely on memory to match customer items with vendor items.</p>
-            <a class="ea-media ea-diagram" href="./endeavor/manual-process.gif" aria-label="Enlarge image of illustration of a reviewer comparing vendor and customer item numbers by hand"><img src="./endeavor/manual-process.gif" width="1176" height="382" loading="lazy" decoding="async" alt="Illustration of a reviewer comparing vendor and customer item numbers by hand"></a>
-            <h4>Information architecture</h4>
-            <p>Streamlined workflow from 6 steps to 2, with human control.</p>
-            <a class="ea-media ea-diagram" href="./endeavor/information-architecture.svg" aria-label="Enlarge image of information architecture for reviewing the queue and confirming an order"><img src="./endeavor/information-architecture.svg" width="1994" height="548" loading="lazy" decoding="async" alt="Information architecture for reviewing the queue and confirming an order"></a>
-          </section>
-
-          <section id="ea-research">
-            <header><p>Usability testing</p><h3>Identified users' preferred interaction patterns and the reasons behind them.</h3></header>
-            <div class="ea-research">
-              <a class="ea-media" href="./endeavor/usability-test.png" aria-label="Enlarge image of remote usability session with an employee reviewing the order screen"><img src="./endeavor/usability-test.png" width="2000" height="1301" loading="lazy" decoding="async" alt="Remote usability session with an employee reviewing the order screen"></a>
-              <div>
-                <blockquote>“Hate horizontal scroll and screen transitions, distracting the focus.”</blockquote>
-                <blockquote>“Feel pressure to remember Item ID exactly.”</blockquote>
-                <p>Color coding helps users anticipate the effort required for upcoming tasks and prioritize their workflow. Price information between a customer and a vendor needs to be clear for calculation.</p>
-              </div>
-            </div>
-            <h4>Solutions</h4>
-            <div class="ea-trio">
-              <div><h5>Match confidence</h5><p>Applied AI to evaluate match scores and suggest the best-fit relevant alternatives.</p><a class="ea-media" href="./endeavor/match-suggestions.png" aria-label="Enlarge image of confidence levels and alternative item suggestions"><img src="./endeavor/match-suggestions.png" width="1080" height="2283" loading="lazy" decoding="async" alt="Confidence levels and alternative item suggestions"></a></div>
-              <div><h5>Order orchestration</h5><p>Leverage AI to prioritize sales orders and calculate price differences.</p><a class="ea-media" href="./endeavor/price-differences.png" aria-label="Enlarge image of order splitting and calculated price differences"><img src="./endeavor/price-differences.png" width="1080" height="1172" loading="lazy" decoding="async" alt="Order splitting and calculated price differences"></a></div>
-              <div><h5>Workflow guidance</h5><p>Simplified task breakdown for smooth AI-human collaboration.</p><a class="ea-media" href="./endeavor/workflow-guidance.png" aria-label="Enlarge image of item review card with quantity, price and match details"><img src="./endeavor/workflow-guidance.png" width="1080" height="1493" loading="lazy" decoding="async" alt="Item review card with quantity, price and match details"></a></div>
-            </div>
-          </section>
-
-          <section id="ea-iteration">
-            <header><p>Iteration</p><h3>Before and after</h3></header>
-            <p>Improved visual hierarchy to enable more intuitive, refined workflows.</p>
-            <h4>Workflow</h4>
-            <div class="ea-compare">
-              <figure><figcaption>Before</figcaption><a class="ea-media" href="./endeavor/workflow-before.png" aria-label="Enlarge image of six steps across pages and dialogs"><img src="./endeavor/workflow-before.png" width="1053" height="692" loading="lazy" decoding="async" alt="Six steps across pages and dialogs"></a></figure>
-              <figure><figcaption>After</figcaption><a class="ea-media" href="./endeavor/workflow-after.png" aria-label="Enlarge image of a two-step flow with the order and document side by side"><img src="./endeavor/workflow-after.png" width="1242" height="462" loading="lazy" decoding="async" alt="A two-step flow with the order and document side by side"></a></figure>
-            </div>
-            <h4>Dashboard</h4>
-            <div class="ea-compare">
-              <figure><figcaption>Before</figcaption><a class="ea-media" href="./endeavor/dashboard-before.png" aria-label="Enlarge image of original purchase order list with status filters"><img src="./endeavor/dashboard-before.png" width="1600" height="749" loading="lazy" decoding="async" alt="Original purchase order list with status filters"></a></figure>
-              <figure><figcaption>After</figcaption><a class="ea-media" href="./endeavor/dashboard-after.png" aria-label="Enlarge image of updated dashboard with match certainty and confirmation actions"><img src="./endeavor/dashboard-after.png" width="1600" height="1039" loading="lazy" decoding="async" alt="Updated dashboard with match certainty and confirmation actions"></a></figure>
-            </div>
-            <h4>Single order page</h4>
-            <div class="ea-compare">
-              <figure class="ea-slides">
-                <figcaption>
-                  Before
-                  <span role="group" aria-label="Original order screens">
-                    <button type="button" aria-label="Previous screen">←</button>
-                    <span aria-live="polite">1 / 5</span>
-                    <button type="button" aria-label="Next screen">→</button>
-                  </span>
-                </figcaption>
-                <div class="ea-track">
-                  <a class="ea-media" href="./endeavor/entry-before-1.png" aria-label="Enlarge image of the original purchase order and order form"><img src="./endeavor/entry-before-1.png" width="1600" height="748" loading="lazy" decoding="async" alt="The original purchase order and order form"></a>
-                  <a class="ea-media" href="./endeavor/entry-before-2.png" aria-label="Enlarge image of order details with the line item table"><img src="./endeavor/entry-before-2.png" width="1600" height="756" loading="lazy" decoding="async" alt="Order details with the line item table"></a>
-                  <a class="ea-media" href="./endeavor/entry-before-3.png" aria-label="Enlarge image of a dialog for editing line items"><img src="./endeavor/entry-before-3.png" width="1600" height="755" loading="lazy" decoding="async" alt="A dialog for editing line items"></a>
-                  <a class="ea-media" href="./endeavor/entry-before-4.png" aria-label="Enlarge image of a list of customer and vendor items"><img src="./endeavor/entry-before-4.png" width="1600" height="752" loading="lazy" decoding="async" alt="A list of customer and vendor items"></a>
-                  <a class="ea-media" href="./endeavor/entry-before-5.png" aria-label="Enlarge image of a separate product matching dialog"><img src="./endeavor/entry-before-5.png" width="1600" height="751" loading="lazy" decoding="async" alt="A separate product matching dialog"></a>
-                </div>
-              </figure>
-              <figure><figcaption>After</figcaption><a class="ea-media" href="./endeavor/entry-after.webp" aria-label="Enlarge image of redesigned order page combining document review and item matching"><img src="./endeavor/entry-after.webp" width="1600" height="1039" loading="lazy" decoding="async" alt="Redesigned order page combining document review and item matching"></a></figure>
-            </div>
-          </section>
-
-          <section id="ea-system">
-            <header><p>Design system</p><h3>Built a scalable design system to accelerate custom B2B demos.</h3></header>
-            <p>Every client had different business rules. As the sole designer, I built a shared set of components so the team could adapt each demo without rebuilding the interface.</p>
-            <div data-views class="ea-library">
-              <div class="ea-tabs" role="group" aria-label="Design system">
-                <button type="button" aria-pressed="true" aria-controls="ea-foundation">Foundation</button>
-                <button type="button" aria-pressed="false" aria-controls="ea-colors">Colors</button>
-                <button type="button" aria-pressed="false" aria-controls="ea-type">Typography & icons</button>
-                <button type="button" aria-pressed="false" aria-controls="ea-badges">Badges</button>
-                <button type="button" aria-pressed="false" aria-controls="ea-buttons">Buttons</button>
-                <button type="button" aria-pressed="false" aria-controls="ea-dropdown">Dropdown</button>
-                <button type="button" aria-pressed="false" aria-controls="ea-search">Search</button>
-                <button type="button" aria-pressed="false" aria-controls="ea-fields">Text fields</button>
-                <button type="button" aria-pressed="false" aria-controls="ea-tooltips">Tooltips</button>
-                <button type="button" aria-pressed="false" aria-controls="ea-patterns">Patterns</button>
-              </div>
-              <div class="ea-panel" id="ea-foundation">
-                <div class="ea-trio">
-                  <div><h5>Screen size</h5><a class="ea-media" href="./endeavor/screen-size.png" aria-label="Enlarge image of desktop breakpoint diagram"><img src="./endeavor/screen-size.png" width="1164" height="828" loading="lazy" decoding="async" alt="Desktop breakpoint diagram"></a><p>A 1440 px desktop layout adapts to the height of the window.</p></div>
-                  <div><h5>Spacing</h5><a class="ea-media" href="./endeavor/spacing.png" aria-label="Enlarge image of spacing between interface elements"><img src="./endeavor/spacing.png" width="1092" height="776" loading="lazy" decoding="async" alt="Spacing between interface elements"></a><p>Standard spacing is 24 px, based on an 8 px scale.</p></div>
-                  <div><h5>Columns</h5><a class="ea-media" href="./endeavor/columns.png" aria-label="Enlarge image of five-column layout grid"><img src="./endeavor/columns.png" width="1092" height="776" loading="lazy" decoding="async" alt="Five-column layout grid"></a><p>Five columns with 24 px margins and 56 px gutters.</p></div>
-                </div>
-              </div>
-              <div class="ea-panel" id="ea-colors" hidden>
-                <p>I used Tailwind CSS color tokens so designers and engineers could refer to the same values.</p>
-                <h5>Blue</h5>
-                <div class="ea-swatches"><span style="--tone:#1E40AF">#1E40AF</span><span style="--tone:#2563EB">#2563EB</span><span style="--tone:#3B82F6">#3B82F6</span><span style="--tone:#DBEAFE">#DBEAFE</span><span style="--tone:#EFF6FF">#EFF6FF</span></div>
-                <h5>Neutrals</h5>
-                <div class="ea-swatches"><span style="--tone:#18181B">#18181B</span><span style="--tone:#3F3F46">#3F3F46</span><span style="--tone:#71717A">#71717A</span><span style="--tone:#D4D4D8">#D4D4D8</span><span style="--tone:#E4E4E7">#E4E4E7</span><span style="--tone:#F4F4F5">#F4F4F5</span><span style="--tone:#FFFFFF">#FFFFFF</span></div>
-                <h5>Status</h5>
-                <div class="ea-swatches"><span style="--tone:#4D7C0F">#4D7C0F</span><span style="--tone:#C026D3">#C026D3</span><span style="--tone:#B45309">#B45309</span><span style="--tone:#0284C7">#0284C7</span><span style="--tone:#ECFCCB">#ECFCCB</span><span style="--tone:#FAE8FF">#FAE8FF</span><span style="--tone:#FEF3C7">#FEF3C7</span><span style="--tone:#E0F2FE">#E0F2FE</span></div>
-                <h5>Error</h5>
-                <div class="ea-swatches"><span style="--tone:#DB2777">#DB2777</span><span style="--tone:#FDF2F8">#FDF2F8</span></div>
-              </div>
-              <div class="ea-panel" id="ea-type" hidden>
-                <p>Left-aligned text in Inter, with system icons at 16, 24 and 40 px.</p>
-                <div class="ea-specimen">
-                  <dl><div><dt style="font:600 20px Inter,sans-serif">Headline large</dt><dd>20 px · Semibold</dd></div>
-                    <div><dt style="font:500 16px Inter,sans-serif">Headline medium</dt><dd>16 px · Medium</dd></div>
-                    <div><dt style="font:600 14px Inter,sans-serif">Title large</dt><dd>14 px · Semibold</dd></div>
-                    <div><dt style="font:500 14px Inter,sans-serif">Title medium</dt><dd>14 px · Medium</dd></div>
-                    <div><dt style="font:500 12px Inter,sans-serif">Title small</dt><dd>12 px · Medium</dd></div>
-                    <div><dt style="font:400 14px Inter,sans-serif">Body large</dt><dd>14 px · Regular</dd></div>
-                    <div><dt style="font:400 12px Inter,sans-serif">Body medium</dt><dd>12 px · Regular</dd></div>
-                    <div><dt style="font:300 12px Inter,sans-serif">Body small</dt><dd>12 px · Light</dd></div>
-                    <div><dt style="font:400 12px Inter,sans-serif">Label large</dt><dd>12 px · Regular</dd></div></dl>
-                  <a class="ea-media" href="./endeavor/icons.png" aria-label="Enlarge image of system icons for navigation, search and review"><img src="./endeavor/icons.png" width="330" height="420" loading="lazy" decoding="async" alt="System icons for navigation, search and review"></a>
-                </div>
-              </div>
-              <div class="ea-panel" id="ea-badges" hidden>
-                <p>Badges show match confidence, review progress and price differences.</p>
-                <a class="ea-media" href="./endeavor/badges.png" aria-label="Enlarge image of match status, progress and price badges"><img src="./endeavor/badges.png" width="542" height="33" loading="lazy" decoding="async" alt="Match status, progress and price badges"></a>
-              </div>
-              <div class="ea-panel" id="ea-buttons" hidden>
-                <p>Buttons use labels and icons to make the next action clear, including when an action is unavailable.</p>
-                <a class="ea-media" href="./endeavor/buttons.png" aria-label="Enlarge image of primary, secondary, text and icon buttons"><img src="./endeavor/buttons.png" width="1001" height="240" loading="lazy" decoding="async" alt="Primary, secondary, text and icon buttons"></a>
-              </div>
-              <div class="ea-panel" id="ea-dropdown" hidden>
-                <p>Reviewers can filter sales orders, choose another matched item or set a shipment type.</p>
-                <a class="ea-media" href="./endeavor/dropdown.png" aria-label="Enlarge image of dropdown options, menus and their states"><img src="./endeavor/dropdown.png" width="1416" height="817" loading="lazy" decoding="async" alt="Dropdown options, menus and their states"></a>
-              </div>
-              <div class="ea-panel" id="ea-search" hidden>
-                <p>People can search Endeavor’s records for the customer or item they need.</p>
-                <a class="ea-media" href="./endeavor/search.png" aria-label="Enlarge image of search fields and suggested results"><img src="./endeavor/search.png" width="1419" height="811" loading="lazy" decoding="async" alt="Search fields and suggested results"></a>
-              </div>
-              <div class="ea-panel" id="ea-fields" hidden>
-                <p>Editable fields let reviewers correct extracted data in forms, dialogs and item matches.</p>
-                <a class="ea-media" href="./endeavor/text-fields.png" aria-label="Enlarge image of text inputs for extracted information and validation errors"><img src="./endeavor/text-fields.png" width="1397" height="781" loading="lazy" decoding="async" alt="Text inputs for extracted information and validation errors"></a>
-              </div>
-              <div class="ea-panel" id="ea-tooltips" hidden>
-                <p>Short explanations clarify unfamiliar icons, button states and errors.</p>
-                <a class="ea-media" href="./endeavor/tooltips.png" aria-label="Enlarge image of tooltips for prices, customer records and erp actions"><img src="./endeavor/tooltips.png" width="1365" height="378" loading="lazy" decoding="async" alt="Tooltips for prices, customer records and ERP actions"></a>
-              </div>
-              <div class="ea-panel" id="ea-patterns" hidden>
-                <p>Reusable groups of components bring related actions together.</p>
-                <a class="ea-media" href="./endeavor/patterns.png" aria-label="Enlarge image of reusable forms, item cards and confirmation dialogs"><img src="./endeavor/patterns.png" width="1398" height="904" loading="lazy" decoding="async" alt="Reusable forms, item cards and confirmation dialogs"></a>
-              </div>
-            </div>
-            <a class="ea-media ea-board" href="./endeavor/final-design.png" aria-label="Enlarge image of endeavor’s full design system including typography, color, iconography, layouts and components"><img src="./endeavor/final-design.png" width="2600" height="2927" loading="lazy" decoding="async" alt="Endeavor’s full design system including typography, color, iconography, layouts and components"></a>
-          </section>
-
-          <section id="ea-learning">
-            <header><p>What I learned</p><h3>Designing for trust on a tight timeline</h3></header>
-            <p>As a designer, I recognized the importance of building trustworthy interactions between AI and users, and I transformed tight time constraints into opportunities for rapid yet thoughtful problem solving.</p>
-            <p>At Endeavor AI, I gained the ability to design efficiently and prioritize time-saving processes for the engineers, a critical skill in fast-paced startup environments. The company's vision was to deliver fully customized AI agent products within a week, a level of speed and adaptability that's rare in large organizations. This fast iteration cycle became my key differentiator and taught me how to design for impact under tight timelines.</p>
-          </section>
-
-          <footer>
-            <button type="button" data-top>Back to top ↑</button>
-            <button type="button" data-next>AI Shopping Assistant →</button>
-          </footer>
-          <dialog aria-label="Enlarged project image">
-            <form method="dialog"><button aria-label="Close image">×</button></form>
-            <div><img alt=""></div>
-          </dialog>
-        </article>
+        <iframe title="Endeavor AI — Sales Order Entry" src="./endeavor/" loading="lazy"></iframe>
       </div>
       <div class="preview-content" id="preview-shopping" hidden>
         <h2 class="preview-title">Personalized product search</h2>
@@ -984,7 +748,7 @@ for(const button of projectButtons){
 const linkedProject=new URLSearchParams(location.search).get("project");
 selectProject([...projectButtons].find(button=>button.getAttribute("aria-controls")==="preview-"+linkedProject) || projectButtons[0]);
 document.addEventListener("keydown",event=>{
-  if(event.key==="Escape"&&!previewArea.hidden&&!previewArea.querySelector("dialog[open]"))selectProject(null);
+  if(event.key==="Escape"&&!previewArea.hidden)selectProject(null);
 });
 
 const emailField=document.querySelector(".email-address");
@@ -1426,7 +1190,6 @@ canvas.addEventListener("webglcontextlost",e=>{
 });
 </script>
 <script type="module" src="./owl-grid.js?v=71f91cc6"></script>
-<script type="module" src="./endeavor/case.js"></script>
 <script type="module" src="./report/skills.js?v=aligned-cards"></script>
 <script type="module">
 import { desktopReportMarkup, initDesktopReport } from "./report/desktop-report.js";
