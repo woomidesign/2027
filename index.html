@@ -79,10 +79,11 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   margin:6px 0 0;text-wrap:balance;
   font-size:14px;line-height:1.5;color:#686868;
 }
-/* The copied Webflow document has its own header, layout and scroll position. */
-.project-preview:has(#preview-orders:not([hidden])) .preview-bar{display:none}
-#preview-orders{width:100%;height:100%;max-width:none}
-#preview-orders iframe{display:block;width:100%;height:100%;border:0}
+/* Keep the shared project introduction and let the case study span the panel. */
+#orders-case-study{
+  display:block;border:0;width:100cqi;height:100dvh;
+  margin:40px calc(50% - 50cqi) 0;
+}
 /* The report uses the prototype's desktop type and its own responsive layout. */
 @font-face{
   font-family:Inter;font-weight:100 900;font-display:swap;
@@ -370,11 +371,12 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   }
   .project-preview:has(#preview-reports:not([hidden])){min-height:100dvh}
   .project-preview:has(#preview-orders:not([hidden])){
-    height:100dvh;min-width:0;
+    min-width:0;
     margin-inline:calc(-1 * var(--left-inset)) calc(-1 * max(var(--gutter),env(safe-area-inset-right)));
   }
   #preview-reports,#preview-shopping{width:100%}
-  :is(#preview-reports,#preview-shopping) .preview-description{max-width:100%}
+  #preview-orders{--side-gap:var(--gutter)}
+  :is(#preview-reports,#preview-orders,#preview-shopping) .preview-description{max-width:100%}
   #preview-reports .preview-description br{display:none}
 }
 @media (max-width:520px){
@@ -711,7 +713,9 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
         <div id="report-skills" class="report-skills"></div>
       </div>
       <div class="preview-content" id="preview-orders" hidden>
-        <iframe title="Endeavor AI — Sales Order Entry" src="./endeavor/?v=121820d" loading="lazy"></iframe>
+        <h2 class="preview-title">AI workflows</h2>
+        <p class="preview-description">Owned the design from 0 to 1. Eased the transition from manual processes in manufacturing and supply chains.</p>
+        <iframe id="orders-case-study" title="EndeavorAI — Sales Order Entry" src="./endeavor/?v=0d9d8c4c5f" loading="lazy"></iframe>
       </div>
       <div class="preview-content" id="preview-shopping" hidden>
         <h2 class="preview-title">Personalized product search</h2>
@@ -728,6 +732,17 @@ const previewArea=document.querySelector(".project-preview");
 const previewBar=previewArea.querySelector(".preview-bar");
 const defaultCompany=previewBar.textContent;
 const previews=previewArea.querySelectorAll(".preview-content");
+
+// Keep the case study and project heading in one scroll area as images and tabs resize.
+const ordersFrame=document.getElementById("orders-case-study");
+const ordersSize=new ResizeObserver(([entry])=>{
+  const height=Math.ceil(entry.contentRect.height);
+  if(height)ordersFrame.style.height=height+"px";
+});
+ordersFrame.addEventListener("load",()=>{
+  ordersSize.disconnect();
+  if(ordersFrame.contentDocument?.body)ordersSize.observe(ordersFrame.contentDocument.body);
+});
 
 function selectProject(button){
   const id=button?.getAttribute("aria-controls");
