@@ -80,7 +80,7 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
   font-size:14px;line-height:1.5;color:#686868;
 }
 /* Keep the shared project introduction and let the case study span the panel. */
-#orders-case-study{
+.case-study-frame{
   display:block;border:0;width:100cqi;height:100dvh;
   margin:40px calc(50% - 50cqi) 0;
 }
@@ -369,12 +369,12 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
     display:block;position:static;grid-column:1 / -1;border-left:0;overflow:visible;
   }
   .project-preview:has(#preview-reports:not([hidden])){min-height:100dvh}
-  .project-preview:has(#preview-orders:not([hidden])){
+  .project-preview:has(:is(#preview-orders,#preview-shopping):not([hidden])){
     min-width:0;
     margin-inline:calc(-1 * var(--left-inset)) calc(-1 * max(var(--gutter),env(safe-area-inset-right)));
   }
-  #preview-reports,#preview-shopping{width:100%}
-  #preview-orders{--side-gap:var(--gutter)}
+  #preview-reports{width:100%}
+  #preview-orders,#preview-shopping{--side-gap:var(--gutter)}
   :is(#preview-reports,#preview-orders,#preview-shopping) .preview-description{max-width:100%}
   #preview-reports .preview-description br{display:none}
 }
@@ -712,11 +712,12 @@ body{font-family:"PP Neue Montreal","Helvetica Neue",Arial,sans-serif;color:whit
       <div class="preview-content" id="preview-orders" hidden>
         <h2 class="preview-title">AI workflows</h2>
         <p class="preview-description">Owned the design from 0 to 1. Eased the transition from manual processes in manufacturing and supply chains.</p>
-        <iframe id="orders-case-study" title="EndeavorAI — Sales Order Entry" src="./endeavor/?v=d82fab22f0" loading="lazy"></iframe>
+        <iframe class="case-study-frame" id="orders-case-study" title="EndeavorAI — Sales Order Entry" src="./endeavor/?v=d82fab22f0" loading="lazy"></iframe>
       </div>
       <div class="preview-content" id="preview-shopping" hidden>
         <h2 class="preview-title">Personalized product search</h2>
         <p class="preview-description">As the only intern on the gen AI team, I designed personalization that anticipates user journeys before, during, and after a search. I used click-through rate data and gen AI to help users find relevant items faster and more effortlessly.</p>
+        <iframe class="case-study-frame" id="shopping-case-study" title="adMarketplace — AI Shopping Assistant" src="./shopping/?v=2d2358b694" loading="lazy"></iframe>
       </div>
     </div>
   </div>
@@ -730,16 +731,19 @@ const previewBar=previewArea.querySelector(".preview-bar");
 const defaultCompany=previewBar.textContent;
 const previews=previewArea.querySelectorAll(".preview-content");
 
-// Keep the case study and project heading in one scroll area as images and tabs resize.
-const ordersFrame=document.getElementById("orders-case-study");
-const ordersSize=new ResizeObserver(([entry])=>{
-  const height=Math.ceil(entry.contentRect.height);
-  if(height)ordersFrame.style.height=height+"px";
-});
-ordersFrame.addEventListener("load",()=>{
-  ordersSize.disconnect();
-  if(ordersFrame.contentDocument?.body)ordersSize.observe(ordersFrame.contentDocument.body);
-});
+// Keep each case study and its heading in one scroll area as images and tabs resize.
+for(const frame of document.querySelectorAll(".case-study-frame")){
+  const size=new ResizeObserver(([entry])=>{
+    const height=Math.ceil(entry.contentRect.height);
+    if(height)frame.style.height=height+"px";
+  });
+  function watchContent(){
+    size.disconnect();
+    if(frame.contentDocument?.body)size.observe(frame.contentDocument.body);
+  }
+  frame.addEventListener("load",watchContent);
+  watchContent();
+}
 
 function selectProject(button){
   const id=button?.getAttribute("aria-controls");
