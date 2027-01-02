@@ -12,6 +12,7 @@
     font-family:"PP Neue Montreal";font-weight:400;font-display:swap;
     src:url("../fonts/PPNeueMontreal-Regular.woff2") format("woff2");
   }
+  :root{--pin-radius:8px}
   html,body{margin:0;background:#fff;color:#191919}
   body{min-height:100vh;min-height:100dvh;display:grid;place-items:center}
   .pin{position:relative}
@@ -30,7 +31,7 @@
   .contact:focus-visible svg{opacity:1}
   .toast{
     position:fixed;left:50%;bottom:calc(32px + env(safe-area-inset-bottom,0px) + var(--keyboard,0px));
-    transform:translate(-50%,6px);padding:4px 10px;border-radius:0;
+    transform:translate(-50%,6px);padding:4px 10px;border-radius:var(--pin-radius);
     background:#000;color:#fff;font:400 14px/20px "PP Neue Montreal","Helvetica Neue",Arial,sans-serif;
     pointer-events:none;visibility:hidden;opacity:0;
   }
@@ -43,7 +44,7 @@
   label span{
     box-sizing:border-box;display:grid;place-items:center;
     width:24px;height:24px;border:1px solid #dadada;
-    border-radius:8px;transition:border-color .15s,box-shadow .15s;
+    border-radius:var(--pin-radius);transition:border-color .15s,box-shadow .15s;
   }
   label:focus-within .current{border-color:#191919;box-shadow:inset 0 0 0 .5px #191919}
   .filled::after{content:"";width:22%;aspect-ratio:1;border-radius:50%;background:currentColor}
