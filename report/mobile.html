@@ -1,54 +1,122 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Customer Admin and Explorer Activity across Domains</title>
-  <link rel="stylesheet" href="./mobile-report.css">
-  <style>
-    @font-face{
-      font-family:Inter;font-weight:100 900;font-display:swap;
-      src:url("https://woo-mi.github.io/agent-reports-dec/prototype/assets/InterVariable.woff2") format("woff2");
-    }
-    @font-face{
-      font-family:Lora;font-weight:400 700;font-display:swap;
-      src:url("https://woo-mi.github.io/agent-reports-dec/prototype/assets/Lora-Variable.woff2") format("woff2");
-    }
-    *{box-sizing:border-box}
-    html{scrollbar-width:none;scroll-padding-top:16px;background:white;color:#202124}
-    html::-webkit-scrollbar{display:none}
-    @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-    body{margin:0;padding:16px 20px 32px}
-    svg{display:block}
-    button,select{font:inherit;color:inherit}
-    a:focus-visible{outline:2px solid #0069e0;outline-offset:4px}
-    [hidden]{display:none!important}
-    #report{
-      container:report / inline-size;max-width:390px;margin:auto;
-      --report-subheading-weight:500;--report-label-size:14px;--report-label-weight:600;
-    }
-    #report :is(.dr-chart-details,.dr-how-to-read) p{color:var(--dr-color-3)}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<title>Portfolio</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<style>
+  html,body{margin:0;background:#fff;color:#191919}
+  body{min-height:100vh;min-height:100dvh;display:grid;place-items:center}
+  label{position:relative;display:flex;gap:clamp(8px,3vw,12px);cursor:text}
+  label[hidden]{display:none}
+  input{
+    appearance:none;position:absolute;inset:0;margin:0;padding:0;border:0;
+    width:100%;height:100%;font-size:18px;opacity:0;cursor:text;
+  }
+  span{
+    box-sizing:border-box;display:grid;place-items:center;
+    width:min(14vw,56px);aspect-ratio:1;border:1px solid #dadada;
+    border-radius:10px;transition:border-color .15s,box-shadow .15s;
+  }
+  label:focus-within .current{border-color:#191919;box-shadow:inset 0 0 0 .5px #191919}
+  .filled::after{content:"";width:22%;aspect-ratio:1;border-radius:50%;background:currentColor}
+  label.invalid span{border-color:#ca4545;box-shadow:none}
+  [role=status]{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  @media(prefers-reduced-motion:no-preference){
+    .invalid{animation:shake .3s ease-in-out}
+    @keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+  }
+</style>
 </head>
 <body>
-  <main id="report"></main>
-  <script type="module">
-    import { mobileReportMarkup, initMobileReport } from "./mobile-report.js";
-    const report=document.getElementById("report");
-    report.innerHTML=mobileReportMarkup();
-    initMobileReport();
+<label hidden>
+  <input type="password" aria-label="Enter four-digit PIN" inputmode="numeric"
+    maxlength="4" pattern="[0-9]{4}" autocomplete="one-time-code" autocapitalize="off" spellcheck="false">
+  <span aria-hidden="true"></span><span aria-hidden="true"></span>
+  <span aria-hidden="true"></span><span aria-hidden="true"></span>
+</label>
+<div role="status"></div>
+<script type="module">
+const row = document.querySelector("label");
+const input = row.querySelector("input");
+const cells = row.querySelectorAll("span");
+const status = document.querySelector('[role="status"]');
+const bytes = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
+const salt = "dY47Q04kKgoUpCmO8Itsvw==";
+const keyName = Symbol.for("portfolio-" + salt);
+const iv = bytes("ZiFI5SK55AzIpGm/");
+const data = bytes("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");
 
-    // Section jumps stay in this document and do not add browser history entries.
-    report.addEventListener("click",event=>{
-      const link=event.target.closest('a[href^="#"]');
-      if(!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
-      const target=report.querySelector(link.hash);
-      if(!target)return;
-      event.preventDefault();
-      target.tabIndex=-1;
-      target.focus({preventScroll:true});
-      window.scrollTo({top:window.scrollY+target.getBoundingClientRect().top-16});
-    });
-  </script>
+// The unlock key stays in this page's memory for its own same-origin frames.
+// Direct visits and full reloads require the PIN again.
+async function openPage(key) {
+  const html = await crypto.subtle.decrypt({ name:"AES-GCM", iv }, key, data);
+  input.value = "";
+  document.open();
+  window[keyName] = key;
+  document.write(new TextDecoder().decode(html));
+  document.close();
+}
+
+let reset;
+function render() {
+  cells.forEach((cell, i) => {
+    cell.classList.toggle("current", i === input.value.length);
+    cell.classList.toggle("filled", i < input.value.length);
+  });
+}
+async function enter() {
+  if (input.readOnly) return;
+  clearTimeout(reset);
+  row.classList.remove("invalid");
+  input.removeAttribute("aria-invalid");
+  status.textContent = "";
+  input.value = input.value.replace(/\D/g,"").slice(0,4);
+  render();
+  if (input.value.length !== 4) return;
+  input.readOnly = true;
+  try {
+    const password = await crypto.subtle.importKey("raw",
+      new TextEncoder().encode(input.value), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey(
+      {name:"PBKDF2", salt:bytes(salt), iterations:600000, hash:"SHA-256"},
+      password, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+    await openPage(key);
+  } catch (error) {
+    input.value = "";
+    input.readOnly = false;
+    input.setAttribute("aria-invalid","true");
+    render();
+    row.classList.add("invalid");
+    status.textContent = error.name === "OperationError"
+      ? "Incorrect PIN. Try again." : "Unable to unlock. Open this page over HTTPS.";
+    reset = setTimeout(() => row.classList.remove("invalid"), 650);
+    input.focus({preventScroll:true});
+  }
+}
+input.addEventListener("input", enter);
+input.addEventListener("paste", event => {
+  event.preventDefault();
+  if (input.readOnly) return;
+  const digits = event.clipboardData.getData("text").replace(/\D/g,"");
+  if (!digits) return;
+  input.value = (digits.length >= 4 ? digits : input.value + digits).slice(0,4);
+  enter();
+});
+input.addEventListener("click", () => {
+  input.setSelectionRange(input.value.length, input.value.length);
+});
+function promptForPin() {
+  row.hidden = false;
+  render();
+  input.focus({preventScroll:true});
+}
+const inherited = window.frameElement && window.parent[keyName];
+if (inherited) openPage(inherited).catch(promptForPin);
+else promptForPin();
+</script>
 </body>
 </html>
